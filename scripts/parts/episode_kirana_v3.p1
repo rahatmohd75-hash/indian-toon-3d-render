@@ -1,0 +1,720 @@
+/**
+ * Indian Toon 3D — Step 2 Cinema Open-World Master Episode (v2.0)
+ * Story: "Khula Chawal vs Zipper Pouch" (25.05s Narrator VO — dadaji_master_vo.wav)
+ *
+ * Upgraded Cinema Standards:
+ *  - 3 Open, Multi-Layer 3D Worlds (Zero closed tiny box rooms, zero empty voids, zero floating wires/bulbs)
+ *  - Audio-Driven Visual Intent Camera Grammar (crane-down, ease-out macro punch-in, aisle glide,
+ *    orbital product hero shot, side-by-side contrast, low-angle triumph crane-up)
+ *  - Grounded Physical Action with locked v30.0 char_2d_rig.js (1:1 true height, 360° autoViewForMotion walk,
+ *    real shoppers pushing 3D shopping carts with gesture: 'push', dynamic Mummy saree)
+ *  - Zero White-Bloom Lighting Law (sun <= 2.05, hemi <= 0.46, bloomThreshold 1.55, matte diffuse albedos)
+ */
+import * as THREE from 'three';
+import {
+  initGpuRenderer,
+  attachEnvironment,
+  createGpuComposer,
+  buildNaturalSky,
+  makePlasterPair,
+  makeWoodPair,
+  makeTileFloorPair,
+  makeSignTexture,
+} from './look_gpu.js';
+import {
+  addShadow,
+  buildPackedShelf,
+  buildShopCounter,
+  buildOrganicSack,
+  buildStreetLamp,
+  buildPottedPlant,
+  makeMatteLabelTexture,
+} from './props_kit.js';
+import { createChar2DMesh, autoViewForMotion } from './char_2d_rig.js';
+import { createStorySceneManager, createCinemaDirector } from './story_camera.js';
+
+const W = 1080, H = 1920, FPS = 30;
+window.TOTAL_FRAMES = 763; // 25.43s (25.053s VO + 0.35s tail pad)
+window.SHOT_NAMES = [
+  's02_rice_scoop_pour',
+  's03_scale_20kg_dutch',
+  's05_glossy_pouch_orbit',
+  's07_carts_filling_low',
+  's08_empty_shelf_shock',
+  's09_topdown_3rs_pack',
+  's10_zip_brand_stamp',
+  's13_3x_profit_payoff',
+];
+window.__READY__ = false;
+
+const canvas = document.getElementById('c');
+const renderer = initGpuRenderer(canvas, W, H);
+renderer.toneMappingExposure = 0.98;
+
+const worldScene = new THREE.Scene();
+const charScene = new THREE.Scene();
+attachEnvironment(renderer, worldScene, 0.30);
+
+const camera = new THREE.PerspectiveCamera(42, W / H, 0.08, 120);
+const { composer, gradePass } = createGpuComposer(renderer, worldScene, camera, W, H, {
+  charScene,
+  aoRadius: 0.24,
+  bloomStrength: 0.13,
+  bloomRadius: 0.40,
+  bloomThreshold: 1.55,
+});
+
+// Strict Anti-Bloom Lights (sun <= 2.05, hemi <= 0.46)
+const hemi = new THREE.HemisphereLight('#fff0d6', '#3a2f26', 0.44);
+worldScene.add(hemi);
+const sun = new THREE.DirectionalLight('#ffd79c', 2.0);
+sun.position.set(5.5, 8.0, 5.5);
+sun.castShadow = true;
+sun.shadow.mapSize.set(4096, 4096);
+sun.shadow.camera.left = -12;
+sun.shadow.camera.right = 12;
+sun.shadow.camera.top = 12;
+sun.shadow.camera.bottom = -12;
+sun.shadow.camera.near = 0.5;
+sun.shadow.camera.far = 36;
+sun.shadow.bias = -0.00035;
+sun.shadow.normalBias = 0.022;
+worldScene.add(sun);
+
+const practicalLight = new THREE.PointLight('#ffca7a', 1.35, 8.0, 1.8);
+worldScene.add(practicalLight);
+
+// ============================================================================
+// REUSABLE CINEMA 3D PROP BUILDERS (100% GROUNDED AT Y=0)
+// ============================================================================
+function makePouchTexture(title = 'ROYAL BASMATI', price = '₹80 / KG', accent = '#d9a841') {
+  const c = document.createElement('canvas');
+  c.width = 256; c.height = 384;
+  const x = c.getContext('2d');
+  // Rich deep emerald gradient background
+  const g = x.createLinearGradient(0, 0, 0, 384);
+  g.addColorStop(0, '#135443');
+  g.addColorStop(0.55, '#0e4234');
+  g.addColorStop(1, '#092e24');
+  x.fillStyle = g;
+  x.fillRect(0, 0, 256, 384);
+  // Gold zipper line near top
+  x.fillStyle = accent;
+  x.fillRect(0, 28, 256, 10);
+  x.fillStyle = 'rgba(255,255,255,0.45)';
+  x.fillRect(0, 31, 256, 3);
+  // Gold ornamental frame
+  x.strokeStyle = accent;
+  x.lineWidth = 6;
+  x.strokeRect(16, 52, 224, 312);
+  // Brand banner
+  x.fillStyle = accent;
+  x.fillRect(24, 68, 208, 48);
+  x.fillStyle = '#122922';
+  x.font = 'bold 22px sans-serif';
+  x.textAlign = 'center';
+  x.textBaseline = 'middle';
+  x.fillText(title, 128, 92);
+  // Translucent window showing white rice grains inside!
+  x.fillStyle = '#ddd6c5';
+  x.beginPath();
+  x.roundRect(42, 136, 172, 120, 16);
+  x.fill();
+  x.strokeStyle = accent;
+  x.lineWidth = 4;
+  x.stroke();
+  // Rice grain speckles
+  for (let i = 0; i < 160; i++) {
+    const gx = 52 + ((i * 73) % 152);
+    const gy = 146 + ((i * 41) % 100);
+    x.fillStyle = i % 3 === 0 ? '#e6dfd0' : '#cfc6b3';
+    x.fillRect(gx, gy, 5, 2.2);
+  }
+  // Crisp Price Pill
+  x.fillStyle = '#b83227';
+  x.beginPath();
+  x.roundRect(46, 276, 164, 52, 12);
+  x.fill();
+  x.fillStyle = '#fff5e4';
+  x.font = 'bold 28px sans-serif';
+  x.fillText(price, 128, 303);
+  const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  return tex;
+}
+
+const pouchTex80 = makePouchTexture('SHAHI BASMATI', '₹80 / KG', '#e0b24c');
+const pouchTexBrand = makePouchTexture('DADAJI GOLD', '₹80 / KG', '#e8b94f');
+
+function buildZipperPouch(scale = 1.0, tex = pouchTex80) {
+  const g = new THREE.Group();
+  // Tapered stand-up pouch (wider at bottom gusset, pinched at top zipper)
+  const body = addShadow(new THREE.Mesh(
+    new THREE.BoxGeometry(0.18 * scale, 0.27 * scale, 0.085 * scale),
+    new THREE.MeshStandardMaterial({ map: tex, roughness: 0.28, metalness: 0.14 })
+  ));
+  body.position.y = 0.135 * scale;
+  g.add(body);
+  // Top flat sealed crimp flange
+  const topSeal = addShadow(new THREE.Mesh(
+    new THREE.BoxGeometry(0.182 * scale, 0.032 * scale, 0.016 * scale),
+    new THREE.MeshStandardMaterial({ color: '#114d3d', roughness: 0.30, metalness: 0.18 })
+  ));
+  topSeal.position.y = 0.282 * scale;
+  g.add(topSeal);
+  // Subtle gold zipper ridge
+  const zip = new THREE.Mesh(
+    new THREE.BoxGeometry(0.184 * scale, 0.008 * scale, 0.022 * scale),
+    new THREE.MeshStandardMaterial({ color: '#e0b24c', roughness: 0.25, metalness: 0.45 })
+  );
+  zip.position.y = 0.268 * scale;
+  g.add(zip);
+  return g;
+}
+
+function buildShoppingCart() {
+  const g = new THREE.Group();
+  const chrome = new THREE.MeshStandardMaterial({ color: '#bfc5cc', roughness: 0.35, metalness: 0.65 });
+  const redPlastic = new THREE.MeshStandardMaterial({ color: '#c43e33', roughness: 0.55 });
+  const tireMat = new THREE.MeshStandardMaterial({ color: '#26262b', roughness: 0.85 });
+
+  // 4 grounded caster wheels (y = 0.055)
+  for (const [wx, wz] of [[-0.22, -0.32], [0.22, -0.32], [-0.22, 0.32], [0.22, 0.32]]) {
+    const wh = addShadow(new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.055, 0.035, 14), tireMat));
+    wh.rotation.z = Math.PI / 2;
+    wh.position.set(wx, 0.055, wz);
+    g.add(wh);
+  }
+  // Lower chassis rails
+  const base = addShadow(new THREE.Mesh(new THREE.BoxGeometry(0.48, 0.03, 0.72), chrome));
+  base.position.set(0, 0.13, 0);
+  g.add(base);
+  // Diagonal support struts from chassis up to basket
+  for (const sx of [-0.22, 0.22]) {
+    const strut = addShadow(new THREE.Mesh(new THREE.CylinderGeometry(0.016, 0.016, 0.68, 8), chrome));
+    strut.position.set(sx, 0.44, -0.24);
+    strut.rotation.x = 0.28;
+    g.add(strut);
+    const strutF = addShadow(new THREE.Mesh(new THREE.CylinderGeometry(0.014, 0.014, 0.36, 8), chrome));
+    strutF.position.set(sx, 0.30, 0.24);
+    g.add(strutF);
+  }
+  // Wire basket frame + translucent grid walls
+  const basketMat = new THREE.MeshStandardMaterial({ color: '#c9cfd6', roughness: 0.42, metalness: 0.55, wireframe: false });
+  const bottom = addShadow(new THREE.Mesh(new THREE.BoxGeometry(0.50, 0.025, 0.68), basketMat));
+  bottom.position.set(0, 0.46, 0.02);
+  g.add(bottom);
+  // Basket ribs (clean crisp cart silhouette)
+  for (const y of [0.56, 0.68, 0.80]) {
+    for (const sx of [-0.25, 0.25]) {
+      const sideBar = new THREE.Mesh(new THREE.BoxGeometry(0.016, 0.016, 0.70), chrome);
+      sideBar.position.set(sx, y, 0.02);
+      g.add(sideBar);
+    }
+    for (const sz of [-0.32, 0.36]) {
+      const endBar = new THREE.Mesh(new THREE.BoxGeometry(0.50, 0.016, 0.016), chrome);
+      endBar.position.set(0, y, sz);
+      g.add(endBar);
+    }
+  }
+  // Vertical corner posts
+  for (const [cx, cz] of [[-0.25, -0.32], [0.25, -0.32], [-0.25, 0.36], [0.25, 0.36]]) {
+    const post = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.012, 0.36, 8), chrome);
+    post.position.set(cx, 0.64, cz);
+    g.add(post);
+  }
+  // Red push handle at z = -0.38, y = 0.92
+  const handle = addShadow(new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.022, 0.52, 12), redPlastic));
+  handle.rotation.z = Math.PI / 2;
+  handle.position.set(0, 0.92, -0.38);
+  g.add(handle);
+  // 2 glossy rice pouches sitting INSIDE the shopping cart!
+  const p1 = buildZipperPouch(0.82, pouchTex80);
+  p1.position.set(-0.08, 0.475, 0.06);
+  p1.rotation.y = 0.25;
+  g.add(p1);
+  const p2 = buildZipperPouch(0.82, pouchTex80);
+  p2.position.set(0.09, 0.475, -0.04);
+  p2.rotation.y = -0.35;
+  g.add(p2);
+  return g;
+}
+
+function buildMiniTempo() {
+  const g = new THREE.Group();
+  const cabMat = new THREE.MeshStandardMaterial({ color: '#2b679e', roughness: 0.42, metalness: 0.18 });
+  const trimMat = new THREE.MeshStandardMaterial({ color: '#e2aa3b', roughness: 0.48 });
+  const bedMat = new THREE.MeshStandardMaterial({ color: '#394654', roughness: 0.72 });
+  const tireMat = new THREE.MeshStandardMaterial({ color: '#1e1f24', roughness: 0.88 });
+  const rimMat = new THREE.MeshStandardMaterial({ color: '#cfd4db', roughness: 0.4, metalness: 0.5 });
+  const glassMat = new THREE.MeshStandardMaterial({ color: '#6b94ad', roughness: 0.18, metalness: 0.25 });
+
+  // 4 grounded tires (radius 0.32 -> y = 0.32)
+  for (const [tx, tz] of [[-0.82, 1.05], [0.82, 1.05], [-0.82, -0.95], [0.82, -0.95]]) {
+    const t = addShadow(new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.32, 0.22, 20), tireMat));
+    t.rotation.z = Math.PI / 2;
+    t.position.set(tx, 0.32, tz);
+    g.add(t);
+    const r = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.16, 0.24, 14), rimMat);
+    r.rotation.z = Math.PI / 2;
+    r.position.set(tx, 0.32, tz);
+    g.add(r);
+  }
+  // Chassis frame
+  const chassis = addShadow(new THREE.Mesh(new THREE.BoxGeometry(1.56, 0.24, 3.25), bedMat));
+  chassis.position.set(0, 0.52, 0);
+  g.add(chassis);
+  // Cab
+  const cab = addShadow(new THREE.Mesh(new THREE.BoxGeometry(1.52, 1.28, 1.15), cabMat));
+  cab.position.set(0, 1.26, 1.02);
+  g.add(cab);
+  const stripe = new THREE.Mesh(new THREE.BoxGeometry(1.54, 0.14, 1.17), trimMat);
+  stripe.position.set(0, 1.02, 1.02);
+  g.add(stripe);
+  const windshield = new THREE.Mesh(new THREE.BoxGeometry(1.34, 0.52, 0.06), glassMat);
+  windshield.position.set(0, 1.48, 1.59);
+  g.add(windshield);
+  // Headlights
+  for (const hx of [-0.52, 0.52]) {
+    const hl = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.14, 0.05), new THREE.MeshStandardMaterial({ color: '#fff3cc', emissive: '#ffdf88', emissiveIntensity: 1.6 }));
+    hl.position.set(hx, 0.86, 1.60);
+    g.add(hl);
+  }
+  // Cargo bed walls
+  const bedFloor = addShadow(new THREE.Mesh(new THREE.BoxGeometry(1.62, 0.08, 2.02), bedMat));
+  bedFloor.position.set(0, 0.66, -0.60);
+  g.add(bedFloor);
+  for (const sx of [-0.79, 0.79]) {
+    const wall = addShadow(new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.54, 2.02), cabMat));
+    wall.position.set(sx, 0.96, -0.60);
+    g.add(wall);
+  }
+  // Stacked brown export cartons inside cargo bed!
+  const boxMat = new THREE.MeshStandardMaterial({ color: '#b5844e', roughness: 0.82 });
+  const tapeMat = new THREE.MeshStandardMaterial({ color: '#d9c598', roughness: 0.72 });
+  for (let row = 0; row < 2; row++) {
+    for (let col = 0; col < 3; col++) {
+      for (let stack = 0; stack < 2; stack++) {
+        const bx = addShadow(new THREE.Mesh(new THREE.BoxGeometry(0.62, 0.42, 0.56), boxMat));
+        bx.position.set(-0.34 + row * 0.68, 0.91 + stack * 0.43, -1.24 + col * 0.62);
+        g.add(bx);
+        const tp = new THREE.Mesh(new THREE.BoxGeometry(0.63, 0.04, 0.12), tapeMat);
+        tp.position.set(-0.34 + row * 0.68, 1.11 + stack * 0.43, -1.24 + col * 0.62);
+        g.add(tp);
+      }
+    }
+  }
+  return g;
+}
+
+function buildTree(scale = 1.0, seed = 1) {
+  const g = new THREE.Group();
+  const trunk = addShadow(new THREE.Mesh(
+    new THREE.CylinderGeometry(0.14 * scale, 0.22 * scale, 2.2 * scale, 10),
+    new THREE.MeshStandardMaterial({ color: '#5c402c', roughness: 0.92 })
+  ));
+  trunk.position.y = 1.1 * scale;
+  g.add(trunk);
+  const foliageCols = ['#3e6e3a', '#4c7d42', '#356133'];
+  const blobs = [[0, 2.6, 0, 1.15], [-0.7, 2.3, 0.3, 0.82], [0.75, 2.35, -0.25, 0.86], [0.1, 3.2, -0.1, 0.78]];
+  blobs.forEach(([bx, by, bz, br], i) => {
+    const m = addShadow(new THREE.Mesh(
+      new THREE.DodecahedronGeometry(br * scale, 1),
+      new THREE.MeshStandardMaterial({ color: foliageCols[(i + seed) % 3], roughness: 0.88 })
+    ));
+    m.position.set(bx * scale, by * scale, bz * scale);
+    g.add(m);
+  });
+  return g;
+}
+
+function buildPriceStake(text = '₹50 / kg') {
+  const g = new THREE.Group();
+  const stick = addShadow(new THREE.Mesh(
+    new THREE.BoxGeometry(0.024, 0.28, 0.018),
+    new THREE.MeshStandardMaterial({ color: '#7a5230', roughness: 0.88 })
+  ));
+  stick.position.y = 0.14;
+  g.add(stick);
+  const boardTex = makeSignTexture([text], '#e6d8b5', '#2a1d14', '#8f3a2b', 512, 220);
+  const board = addShadow(new THREE.Mesh(
+    new THREE.BoxGeometry(0.32, 0.15, 0.018),
+    new THREE.MeshStandardMaterial({ map: boardTex, roughness: 0.82 })
+  ));
+  board.position.y = 0.28;
+  g.add(board);
+  return g;
+}
+
+// ============================================================================
+// SCENE 1: OPEN-AIR INDIAN KIRANA STREET CORNER (0.0s - 7.0s)
+// ============================================================================
+const kiranaWorld = new THREE.Group();
+const kiranaChars = new THREE.Group();
+
+const warmPlaster = makePlasterPair('#e2cca5', 17, 2.4, 1.2);
+const dadoPlaster = makePlasterPair('#487373', 29, 2.4, 0.6);
+const warmWood = makeWoodPair('#b87439', '#6e3d16', false, 6, 41);
+const shopTile = makeTileFloorPair(6, 6, 53);
+
+// Grounded street + footpath + shop floor (zero void!)
+const road = addShadow(new THREE.Mesh(
+  new THREE.PlaneGeometry(46, 36),
+  new THREE.MeshStandardMaterial({ color: '#4c4b4e', roughness: 0.92 })
+), false, true);
+road.rotation.x = -Math.PI / 2;
+road.position.set(0, 0, 2);
+kiranaWorld.add(road);
+
+// Raised stone footpath curb
+const footpath = addShadow(new THREE.Mesh(
+  new THREE.BoxGeometry(24, 0.12, 4.2),
+  new THREE.MeshStandardMaterial({ color: '#b5a894', roughness: 0.88 })
+), true, true);
+footpath.position.set(0, 0.06, -1.2);
+kiranaWorld.add(footpath);
+
+// Shop interior floor slab (y = 0.12)
+const shopFloor = addShadow(new THREE.Mesh(
+  new THREE.BoxGeometry(5.6, 0.14, 3.8),
+  new THREE.MeshStandardMaterial({ map: shopTile.map, roughnessMap: shopTile.roughnessMap, roughness: 0.78 })
+), false, true);
+shopFloor.position.set(-0.3, 0.07, -1.8);
+kiranaWorld.add(shopFloor);
+
+// Shop Back Wall + Left Side Wall + Dado + Pillars (Open Front & Open Right Corner!)
+const backWall = addShadow(new THREE.Mesh(
+  new THREE.BoxGeometry(5.6, 3.3, 0.22),
+  new THREE.MeshStandardMaterial({ map: warmPlaster.map, bumpMap: warmPlaster.bumpMap, bumpScale: 0.015, roughness: 0.88 })
+));
+backWall.position.set(-0.3, 1.77, -3.65);
+kiranaWorld.add(backWall);
+
+const backDado = addShadow(new THREE.Mesh(
+  new THREE.BoxGeometry(5.58, 1.05, 0.24),
+  new THREE.MeshStandardMaterial({ map: dadoPlaster.map, roughness: 0.84 })
+));
+backDado.position.set(-0.3, 0.64, -3.64);
+kiranaWorld.add(backDado);
+
+const leftWall = addShadow(new THREE.Mesh(
+  new THREE.BoxGeometry(0.22, 3.3, 3.8),
+  new THREE.MeshStandardMaterial({ map: warmPlaster.map, bumpMap: warmPlaster.bumpMap, bumpScale: 0.015, roughness: 0.88 })
+));
+leftWall.position.set(-3.05, 1.77, -1.8);
+kiranaWorld.add(leftWall);
+
+// Corner structural pillar + Roof slab + Wooden beams + Striped Shop Awning
+const cornerPillar = addShadow(new THREE.Mesh(
+  new THREE.BoxGeometry(0.28, 3.35, 0.28),
+  new THREE.MeshStandardMaterial({ color: '#d6be96', roughness: 0.86 })
+));
+cornerPillar.position.set(2.42, 1.78, -0.05);
+kiranaWorld.add(cornerPillar);
+
+const shopRoof = addShadow(new THREE.Mesh(
+  new THREE.BoxGeometry(6.1, 0.24, 4.3),
+  new THREE.MeshStandardMaterial({ color: '#8f7d6a', roughness: 0.90 })
+));
+shopRoof.position.set(-0.3, 3.44, -1.75);
+kiranaWorld.add(shopRoof);
+
+// Wooden ceiling beams anchored cleanly under roof (y = 3.24)
+for (const bx of [-2.0, -0.3, 1.4]) {
+  const beam = addShadow(new THREE.Mesh(
+    new THREE.BoxGeometry(0.16, 0.18, 3.7),
+    new THREE.MeshStandardMaterial({ map: warmWood.map, roughness: 0.82 })
+  ));
+  beam.position.set(bx, 3.24, -1.8);
+  kiranaWorld.add(beam);
+}
+
+// Striped Indian Kirana Awning extending over front counter
+for (let i = 0; i < 10; i++) {
+  const strip = addShadow(new THREE.Mesh(
+    new THREE.BoxGeometry(0.56, 0.05, 1.35),
+    new THREE.MeshStandardMaterial({ color: i % 2 === 0 ? '#b84032' : '#e2d6be', roughness: 0.82 })
+  ));
+  strip.position.set(-2.8 + i * 0.56, 3.10, 0.55);
+  strip.rotation.x = 0.30;
+  kiranaWorld.add(strip);
+}
+// Iron awning brackets anchored cleanly to wall/pillar
+for (const ax of [-2.9, 2.38]) {
+  const rod = addShadow(new THREE.Mesh(
+    new THREE.CylinderGeometry(0.018, 0.018, 1.35, 8),
+    new THREE.MeshStandardMaterial({ color: '#2b2d30', roughness: 0.6, metalness: 0.5 })
+  ));
+  rod.position.set(ax, 2.86, 0.45);
+  rod.rotation.x = 1.25;
+  kiranaWorld.add(rod);
+}
+
+// Grounded Hanging Lamp (cord anchored directly to center ceiling beam at y=3.15!)
+const lampCord = new THREE.Mesh(
+  new THREE.CylinderGeometry(0.008, 0.008, 0.62, 8),
+  new THREE.MeshStandardMaterial({ color: '#1f1f22', roughness: 0.8 })
+);
+lampCord.position.set(-0.3, 2.84, -1.4);
+kiranaWorld.add(lampCord);
+const lampShade = addShadow(new THREE.Mesh(
+  new THREE.ConeGeometry(0.22, 0.14, 18, 1, true),
+  new THREE.MeshStandardMaterial({ color: '#2b544c', roughness: 0.5, side: THREE.DoubleSide })
+));
+lampShade.position.set(-0.3, 2.50, -1.4);
+kiranaWorld.add(lampShade);
+const lampBulb = new THREE.Mesh(
+  new THREE.SphereGeometry(0.055, 14, 14),
+  new THREE.MeshStandardMaterial({ color: '#fff4d4', emissive: '#ffcf78', emissiveIntensity: 3.2 })
+);
+lampBulb.position.set(-0.3, 2.44, -1.4);
+kiranaWorld.add(lampBulb);
+
+// Packed Kirana Shelves (70+ jars/tins/boxes along back & left wall!)
+const shelfBackL = buildPackedShelf({ width: 2.35, height: 2.35, depth: 0.42, tiers: 5, seed: 101 });
+shelfBackL.position.set(-1.65, 0.14, -3.28);
+kiranaWorld.add(shelfBackL);
+
+const shelfBackR = buildPackedShelf({ width: 2.35, height: 2.35, depth: 0.42, tiers: 5, seed: 202 });
+shelfBackR.position.set(0.95, 0.14, -3.28);
+kiranaWorld.add(shelfBackR);
+
+const shelfLeft = buildPackedShelf({ width: 2.0, height: 2.25, depth: 0.40, tiers: 4, seed: 303 });
+shelfLeft.rotation.y = Math.PI / 2;
+shelfLeft.position.set(-2.72, 0.14, -1.65);
+kiranaWorld.add(shelfLeft);
+
+// Wooden Shop Counter (0.74m height so 1.68m Hero shines above it!)
+const counter = buildShopCounter({ width: 2.55, depth: 0.72, height: 0.74, woodPair: warmWood });
+counter.position.set(-0.45, 0.14, -1.15);
+kiranaWorld.add(counter);
+
+// Red Bahi-Khata ledger + brass weighing scale on counter (grounded at y = 0.88)
+const bahi = addShadow(new THREE.Mesh(
+  new THREE.BoxGeometry(0.32, 0.04, 0.24),
+  new THREE.MeshStandardMaterial({ color: '#9c2c24', roughness: 0.78 })
+));
+bahi.position.set(-1.15, 0.90, -1.08);
+bahi.rotation.y = 0.18;
+kiranaWorld.add(bahi);
+
+const scaleBase = addShadow(new THREE.Mesh(
+  new THREE.CylinderGeometry(0.11, 0.14, 0.08, 16),
+  new THREE.MeshStandardMaterial({ color: '#b58d3d', roughness: 0.42, metalness: 0.55 })
+));
+scaleBase.position.set(0.35, 0.92, -1.08);
+kiranaWorld.add(scaleBase);
+const scalePan = addShadow(new THREE.Mesh(
+  new THREE.CylinderGeometry(0.16, 0.12, 0.03, 18),
+  new THREE.MeshStandardMaterial({ color: '#d4ae52', roughness: 0.35, metalness: 0.65 })
+));
+scalePan.position.set(0.35, 0.99, -1.08);
+kiranaWorld.add(scalePan);
+
+// 4 Organic Gunny Sacks (Bori) of Open White Rice right in front of counter (grounded at y = 0.14!)
+const boriPositions = [
+  [0.25, 0.14, -0.32, 1.12, true],   // HERO open rice bori!
+  [-0.48, 0.14, -0.35, 1.0, false],
+  [-1.12, 0.14, -0.32, 0.96, false],
+  [0.92, 0.14, -0.45, 1.02, false],
+];
+boriPositions.forEach(([bx, by, bz, sc, isHero], idx) => {
+  const sack = buildOrganicSack({ scaleY: 1.0, grainColor: idx % 2 === 0 ? '#ddd5c2' : '#d6b46b' });
+  sack.scale.setScalar(sc);
+  sack.position.set(bx, by, bz);
+  sack.rotation.y = idx * 0.6;
+  kiranaWorld.add(sack);
+  if (isHero) {
+    const tag = buildPriceStake('₹50 / kg');
+    tag.position.set(bx + 0.06, by + 0.58, bz + 0.10);
+    tag.rotation.y = -0.22;
+    kiranaWorld.add(tag);
+  }
+});
+
+// Neighboring Indian street shopfronts, trees, & horizon buildings (ZERO void!)
+const neighborColors = ['#d8b98f', '#c9a385', '#b8c4b8', '#d4c3a3', '#c4a892'];
+for (let i = 0; i < 6; i++) {
+  const nx = 4.6 + i * 3.1;
+  const bh = 3.8 + (i % 3) * 1.1;
+  const bldg = addShadow(new THREE.Mesh(
+    new THREE.BoxGeometry(2.85, bh, 3.6),
+    new THREE.MeshStandardMaterial({ color: neighborColors[i % 5], roughness: 0.88 })
+  ));
+  bldg.position.set(nx, bh * 0.5, -2.1);
+  kiranaWorld.add(bldg);
+  // Shop shutter
+  const shutter = addShadow(new THREE.Mesh(
+    new THREE.BoxGeometry(2.1, 2.2, 0.08),
+    new THREE.MeshStandardMaterial({ color: i % 2 === 0 ? '#5c6b73' : '#6e5c4f', roughness: 0.72 })
+  ));
+  shutter.position.set(nx, 1.16, -0.28);
+  kiranaWorld.add(shutter);
+}
+// Distant skyline buildings across the open street (z = -12..-16)
+for (let i = -3; i <= 5; i++) {
+  const bh = 5.2 + Math.abs(i % 3) * 1.8;
+  const farB = new THREE.Mesh(
+    new THREE.BoxGeometry(3.4, bh, 3.0),
+    new THREE.MeshStandardMaterial({ color: neighborColors[Math.abs(i) % 5], roughness: 0.92 })
+  );
+  farB.position.set(i * 3.8, bh * 0.5, -13.5);
+  kiranaWorld.add(farB);
+}
+// Street lamp + Trees + Potted plant
+const stLamp = buildStreetLamp();
+stLamp.position.set(3.2, 0.12, 0.4);
+kiranaWorld.add(stLamp);
+
+const tree1 = buildTree(1.15, 1);
+tree1.position.set(5.4, 0, -4.6);
+kiranaWorld.add(tree1);
+const tree2 = buildTree(1.0, 2);
+tree2.position.set(-4.8, 0, -2.5);
+kiranaWorld.add(tree2);
+
+const kiranaPlant = buildPottedPlant(0.95, 11);
+kiranaPlant.position.set(2.05, 0.14, -0.35);
+kiranaWorld.add(kiranaPlant);
+
+// Kirana Characters (true 1:1 height!)
+const heroKirana = createChar2DMesh(THREE, 'hero', 1.66);
+heroKirana.group.position.set(-0.35, 0.14, -1.92);
+kiranaChars.add(heroKirana.group);
+
+const passerMummy = createChar2DMesh(THREE, 'mummy', 1.58);
+passerMummy.group.position.set(-2.6, 0.12, 1.15);
+kiranaChars.add(passerMummy.group);
+
+const passerDost = createChar2DMesh(THREE, 'dost', 1.68);
+passerDost.group.position.set(3.4, 0.12, 1.85);
+kiranaChars.add(passerDost.group);
+
+
+// ============================================================================
+// SCENE 2: WIDE BRIGHT AC SUPERMARKET AISLE (7.0s - 15.0s)
+// ============================================================================
+const superWorld = new THREE.Group();
+const superChars = new THREE.Group();
+
+const superTile = makeTileFloorPair(10, 18, 88);
+const superFloor = addShadow(new THREE.Mesh(
+  new THREE.PlaneGeometry(12, 24),
+  new THREE.MeshStandardMaterial({ map: superTile.map, roughnessMap: superTile.roughnessMap, roughness: 0.45, color: '#d8dde2' })
+), false, true);
+superFloor.rotation.x = -Math.PI / 2;
+superFloor.position.set(0, 0, -5);
+superWorld.add(superFloor);
+
+// Ceiling + Structural Trusses + Attached LED Panels (ZERO floating lights!)
+const superCeiling = new THREE.Mesh(
+  new THREE.PlaneGeometry(12, 24),
+  new THREE.MeshStandardMaterial({ color: '#cfd6de', roughness: 0.85, side: THREE.DoubleSide })
+);
+superCeiling.rotation.x = Math.PI / 2;
+superCeiling.position.set(0, 3.65, -5);
+superWorld.add(superCeiling);
+
+for (let bz = 2.0; bz >= -14.0; bz -= 3.2) {
+  const truss = addShadow(new THREE.Mesh(
+    new THREE.BoxGeometry(11.6, 0.18, 0.22),
+    new THREE.MeshStandardMaterial({ color: '#8d99a6', roughness: 0.65, metalness: 0.3 })
+  ));
+  truss.position.set(0, 3.56, bz);
+  superWorld.add(truss);
+  // LED housing bolted directly to bottom of truss!
+  const ledHousing = new THREE.Mesh(
+    new THREE.BoxGeometry(1.65, 0.06, 0.36),
+    new THREE.MeshStandardMaterial({ color: '#45505c', roughness: 0.5 })
+  );
+  ledHousing.position.set(0, 3.44, bz);
+  superWorld.add(ledHousing);
+  const ledEmitter = new THREE.Mesh(
+    new THREE.BoxGeometry(1.52, 0.02, 0.28),
+    new THREE.MeshStandardMaterial({ color: '#eef6ff', emissive: '#d6ecff', emissiveIntensity: 2.4 })
+  );
+  ledEmitter.position.set(0, 3.405, bz);
+  superWorld.add(ledEmitter);
+}
+
+// Far back supermarket wall + chilled display cases (closes horizon cleanly!)
+const superBackWall = addShadow(new THREE.Mesh(
+  new THREE.BoxGeometry(12, 3.8, 0.25),
+  new THREE.MeshStandardMaterial({ color: '#c4d2de', roughness: 0.82 })
+));
+superBackWall.position.set(0, 1.9, -15.6);
+superWorld.add(superBackWall);
+
+const aisleSignTex = makeSignTexture(['AISLE 04  •  GRAINS'], '#14425c', '#f2e8cf', '#d4a952', 1024, 220);
+const aisleSign = addShadow(new THREE.Mesh(
+  new THREE.BoxGeometry(2.1, 0.42, 0.08),
+  new THREE.MeshStandardMaterial({ map: aisleSignTex, roughness: 0.55 })
+));
+aisleSign.position.set(0, 2.88, -4.4);
+superWorld.add(aisleSign);
+// Steel hanger rods from ceiling truss (y=3.48) down to aisle sign (y=3.09)!
+for (const rx of [-0.75, 0.75]) {
+  const hRod = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.012, 0.012, 0.42, 8),
+    new THREE.MeshStandardMaterial({ color: '#5c6670', metalness: 0.6, roughness: 0.4 })
+  );
+  hRod.position.set(rx, 3.28, -4.4);
+  superWorld.add(hRod);
+}
+
+// 6 Deep Supermarket Gondola Bays (3 Left at x=-2.15, 3 Right at x=+2.15)
+for (let i = 0; i < 3; i++) {
+  const gz = -1.6 - i * 3.8;
+  const bayL = buildPackedShelf({ width: 3.2, height: 2.35, depth: 0.65, tiers: 5, seed: 400 + i * 17 });
+  bayL.rotation.y = Math.PI / 2;
+  bayL.position.set(-1.72, 0, gz);
+  superWorld.add(bayL);
+
+  if (i > 0) {
+    const bayR = buildPackedShelf({ width: 3.2, height: 2.35, depth: 0.65, tiers: 5, seed: 500 + i * 19 });
+    bayR.rotation.y = -Math.PI / 2;
+    bayR.position.set(1.72, 0, gz);
+    superWorld.add(bayR);
+  }
+}
+
+// HERO RIGHT BAY (z = -1.6): Dedicated Premium Rice Zipper Pouch Display!
+const heroBayBack = addShadow(new THREE.Mesh(
+  new THREE.BoxGeometry(0.12, 2.35, 3.2),
+  new THREE.MeshStandardMaterial({ color: '#566d80', roughness: 0.68 })
+));
+heroBayBack.position.set(2.02, 1.175, -1.6);
+const heroShelfLed = new THREE.PointLight('#fff8eb', 2.2, 4.8, 1.4);
+heroShelfLed.position.set(0.95, 1.55, -1.6);
+superWorld.add(heroShelfLed);
+const endCapBay = buildPackedShelf({ width: 2.9, height: 2.35, depth: 0.60, tiers: 5, seed: 777 });
+endCapBay.position.set(0, 0, -11.4);
+superWorld.add(endCapBay);
+superWorld.add(heroBayBack);
+
+const shelfHeights = [0.22, 0.72, 1.22, 1.72, 2.22];
+shelfHeights.forEach((sy, li) => {
+  const plank = addShadow(new THREE.Mesh(
+    new THREE.BoxGeometry(0.68, 0.05, 3.16),
+    new THREE.MeshStandardMaterial({ color: '#d8dde2', roughness: 0.65 })
+  ));
+  plank.position.set(1.70, sy, -1.6);
+  superWorld.add(plank);
+  // Crisp price strip on front lip
+  const stripTex = makeMatteLabelTexture('#174d3d', '#e0b24c', 'SHAHI BASMATI', '₹80 / KG');
+  const strip = new THREE.Mesh(
+    new THREE.BoxGeometry(0.02, 0.055, 3.12),
+    new THREE.MeshStandardMaterial({ map: stripTex, roughness: 0.55 })
+  );
+  strip.position.set(1.35, sy, -1.6);
+  superWorld.add(strip);
+
+  // Pack gleaming zipper pouches neatly across rows 1, 2, 3 (track removable ones for Shot 8!)
+  if (li >= 1 && li <= 3) {
+    for (let k = 0; k < 9; k++) {
+      const p = buildZipperPouch(1.05, pouchTex80);
+      p.rotation.y = -Math.PI / 2;
+      p.position.set(1.58, sy + 0.025, -2.95 + k * 0.34);
+      superWorld.add(p);
+      if ((k + li) % 2 === 0 || (li === 2 && k >= 2 && k <= 6)) {
+        window.__removablePouches = window.__removablePouches || [];
