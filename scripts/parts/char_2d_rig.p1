@@ -1,0 +1,700 @@
+/**
+ * Indian Toon 3D — Master 2D Character Rig Engine (v30.0 — Production Studio Rig (360° Hybrid IK Walk, True 1:1 Height, Full Sitting & Gestures) + Script-Driven Parametric Character Engine)
+ * --------------------------------------------------------------------------------------------------
+ * Universal ES Module: Runs identically in Browser/Three.js (Tesla T4 GPU) and Node (@napi-rs/canvas).
+ *
+ * Boss-Locked Visual DNA:
+ *  - Exact brick2.py vector lineweight, cel-shading, and crisp silhouette readability.
+ *  - Pure sleek rounded cartoon hands (ZERO fingers, ZERO protruding thumb nubs).
+ *  - Crisp dark non-welded symmetrical arms (FRONT & BACK idle both behind torso at equal depth).
+ *  - ZERO neck (head sits directly on collar).
+ *  - STRICTLY ZERO bindi / ZERO teeka on all characters.
+ *  - Richard Williams standard 2.0 steps/sec flat-foot double-support walk cycle (15 frames/step @ 30fps).
+ *  - Genuine Shape Language diversity: distinct face shapes ('round', 'broad_jaw', 'oval_soft',
+ *    'angular_lean', 'cute_kid'), distinct body silhouettes ('average', 'heavy', 'stocky', 'slim',
+ *    'petite', 'kid'), distinct heights, simple clean hairstyles, and script-driven outfits.
+ *
+ * Usage:
+ *  - Built-in roles: 'hero', 'seth', 'papa', 'mummy', 'behen', 'priya', 'chaiwala', 'chotu', 'boss', 'dost'
+ *  - Custom script casting: createCharacterSpec('papa', { bodyType: 'heavy', heightScale: 1.08, pal: { top: '#3c6e71' } })
+ *    or pass the spec object directly to drawChar2D(ctx, spec, state) / createChar2DMesh(THREE, spec, height).
+ */
+
+export const CANVAS_W = 1000;
+export const CANVAS_H = 1600;
+export const SOLE_Y = 1485;
+export const RIG_SCALE = 2.68;
+
+const _Path2DCtor = typeof globalThis !== 'undefined' ? globalThis.Path2D : null;
+
+const _pathCache = new Map();
+function getPath(d) {
+  let p = _pathCache.get(d);
+  if (!p) {
+    const Ctor = _Path2DCtor || globalThis.Path2D;
+    p = new Ctor(d);
+    _pathCache.set(d, p);
+  }
+  return p;
+}
+
+export const HERO_PAL = {
+  ink: '#1f1526',
+  skin: '#efbd95',
+  shade: '#d6ab86',
+  hair: '#221a30',
+  hairHi: '#362c4a',
+  silver: '#b7b3c4',
+  top: '#2577c8',
+  topShade: '#2064a8',
+  topPocket: '#226cb4',
+  topBackHood: '#2269b0',
+  pant: '#222838',
+  pantLit: '#2a3143',
+  pantStripe: '#252c3d',
+  shoe: '#e65a50',
+  shoeDark: '#c94c48',
+  shoeHi: '#f4948c',
+  soleLine: '#dccbd0',
+  cheek: '#ee9478',
+  mouthDark: '#7a2230',
+  tongue: '#e8646a',
+  gold: '#dca63c',
+};
+
+export const CHARACTERS = {
+  // ===== LOCKED HERO v18.5 =====
+  hero: {
+    name: 'Hero',
+    heightScale: 1.0,
+    headScale: 1.0,
+    bodyType: 'average',
+    faceShape: 'round',
+    outfit: 'hoodie',
+    hairStyle: 'hero',
+    mustache: null,
+    glasses: false,
+    eyelashes: false,
+    shorts: false,
+    pal: HERO_PAL,
+  },
+
+  // ===== LOCKED SETH JI v1.0 =====
+  seth: {
+    name: 'Seth ji',
+    heightScale: 1.04,
+    headScale: 1.0,
+    bodyType: 'heavy',
+    faceShape: 'broad_jaw',
+    outfit: 'nehru_vest',
+    hairStyle: 'seth',
+    mustache: 'uncle_thick',
+    glasses: true,
+    eyelashes: false,
+    shorts: false,
+    pal: {
+      ...HERO_PAL,
+      skin: '#e8b38a',
+      shade: '#cfa07b',
+      hair: '#353142',
+      hairHi: '#5a556b',
+      silver: '#b7b3c4',
+      top: '#f4ede0',
+      topShade: '#ded4c2',
+      vest: '#8b2936',
+      vestShade: '#6d1e29',
+      gold: '#dca63c',
+      pant: '#e8dfd0',
+      pantLit: '#f4ede0',
+      pantStripe: '#dcd2c1',
+      shoe: '#6e4328',
+      shoeDark: '#52301b',
+      shoeHi: '#966546',
+      soleLine: '#d6c4b2',
+      cheek: '#e68c73',
+    },
+  },
+
+  // ===== PAPA (TALL STURDY DAD — FORMAL SHIRT + TROUSERS) =====
+  papa: {
+    name: 'Papa',
+    heightScale: 1.07,
+    headScale: 0.99,
+    bodyType: 'stocky',
+    faceShape: 'broad_jaw',
+    outfit: 'formal_shirt',
+    hairStyle: 'papa',
+    mustache: 'papa_neat',
+    glasses: true,
+    eyelashes: false,
+    shorts: false,
+    pal: {
+      ...HERO_PAL,
+      skin: '#e4ad84',
+      shade: '#ca956e',
+      hair: '#2c2738',
+      hairHi: '#4a435c',
+      silver: '#b7b3c4',
+      top: '#d9e6f2',
+      topShade: '#bfd1e3',
+      accent: '#2c4c70',
+      gold: '#8a7a62',
+      pant: '#343846',
+      pantLit: '#424759',
+      pantStripe: '#2b2f3b',
+      shoe: '#3d2b22',
+      shoeDark: '#2b1d17',
+      shoeHi: '#61483b',
+      soleLine: '#c9bfb8',
+    },
+  },
+
+  // ===== MUMMY (WARM INDIAN MOTHER — SIMPLE LOW BUN + SAREE, ZERO BINDI) =====
+  mummy: {
+    name: 'Mummy',
+    heightScale: 0.95,
+    headScale: 0.97,
+    bodyType: 'petite',
+    faceShape: 'oval_soft',
+    outfit: 'saree',
+    hairStyle: 'mummy',
+    mustache: null,
+    glasses: false,
+    eyelashes: true,
+    shorts: false,
+    pal: {
+      ...HERO_PAL,
+      skin: '#ebb994',
+      shade: '#d2a17e',
+      hair: '#241c30',
+      hairHi: '#3d314f',
+      top: '#c94c5b',       // Warm rose-maroon saree
+      topShade: '#a83a48',
+      blouse: '#f0c665',    // Golden-ochre blouse
+      blouseShade: '#d4aa4c',
+      dupatta: '#d95b6a',   // Saree pallu drape
+      gold: '#f0c665',
+      pant: '#a83a48',      // Saree lower pleats
+      pantLit: '#c94c5b',
+      pantStripe: '#912e3b',
+      shoe: '#7a4938',
+      shoeDark: '#5e3628',
+      shoeHi: '#9e6854',
+      soleLine: '#e0cfc8',
+    },
+  },
+
+  // ===== BEHEN / PRIYA (YOUNG WOMAN — SIMPLE CLEAN BOB, KURTI + DUPATTA, ZERO BINDI) =====
+  behen: {
+    name: 'Behen',
+    heightScale: 0.94,
+    headScale: 0.97,
+    bodyType: 'petite',
+    faceShape: 'oval_soft',
+    outfit: 'kurti_dupatta',
+    hairStyle: 'behen',
+    mustache: null,
+    glasses: false,
+    eyelashes: true,
+    shorts: false,
+    pal: {
+      ...HERO_PAL,
+      skin: '#f2c5a0',
+      shade: '#d9ae8b',
+      hair: '#1e1629',
+      hairHi: '#382c4a',
+      top: '#1f8f80',
+      topShade: '#177367',
+      dupatta: '#e86f5c',
+      dupattaShade: '#c95645',
+      gold: '#f0c665',
+      pant: '#26293a',
+      pantLit: '#30344a',
+      pantStripe: '#212433',
+      shoe: '#e86f5c',
+      shoeDark: '#c95645',
+      shoeHi: '#f59e90',
+      soleLine: '#e8d7d3',
+    },
+  },
+
+  // ===== CHAIWALA (LEAN/SLIM BUILD, ANGULAR FACE, THIN MUSTACHE, KURTA + GAMCHA) =====
+  chaiwala: {
+    name: 'Chaiwala',
+    heightScale: 0.99,
+    headScale: 0.98,
+    bodyType: 'slim',
+    faceShape: 'angular_lean',
+    outfit: 'chaiwala_kurta',
+    hairStyle: 'lean_short',
+    mustache: 'thin_trim',
+    glasses: false,
+    eyelashes: false,
+    shorts: false,
+    pal: {
+      ...HERO_PAL,
+      skin: '#d99e72',
+      shade: '#be855c',
+      hair: '#1f1829',
+      hairHi: '#342a44',
+      top: '#d9922c',
+      topShade: '#b8781e',
+      gamcha: '#d9453a',
+      gamchaShade: '#b33229',
+      apron: '#453b36',
+      pant: '#3a322d',
+      pantLit: '#4a403a',
+      pantStripe: '#332b27',
+      shoe: '#5c4033',
+      shoeDark: '#473025',
+      shoeHi: '#7d5a49',
+      soleLine: '#c4b4a8',
+    },
+  },
+
+  // ===== CHOTU (SHORTER KID PROPORTIONS, SIMPLE NEAT HAIR, TEE + SHORTS) =====
+  chotu: {
+    name: 'Chotu',
+    heightScale: 0.76,
+    headScale: 1.08,
+    bodyType: 'kid',
+    faceShape: 'cute_kid',
+    outfit: 'striped_tee',
+    hairStyle: 'kid_neat',
+    mustache: null,
+    glasses: false,
+    eyelashes: false,
+    shorts: true,
+    pal: {
+      ...HERO_PAL,
+      skin: '#ebb78e',
+      shade: '#d1a17b',
+      hair: '#221a30',
+      hairHi: '#382e4d',
+      top: '#e85a3c',
+      topShade: '#c7462c',
+      stripe: '#f7ca4d',
+      pant: '#345a8a',
+      pantLit: '#3f6ca3',
+      pantStripe: '#2c4d78',
+      shoe: '#2d7cd6',
+      shoeDark: '#2262ab',
+      shoeHi: '#73b0f5',
+      soleLine: '#e6e8f0',
+    },
+  },
+
+  // ===== OFFICE BOSS (TALL BROAD EXECUTIVE — DARK BLAZER/SHIRT + TIE) =====
+  boss: {
+    name: 'Boss',
+    heightScale: 1.09,
+    headScale: 0.98,
+    bodyType: 'stocky',
+    faceShape: 'broad_jaw',
+    outfit: 'formal_shirt',
+    hairStyle: 'papa',
+    mustache: null,
+    glasses: true,
+    eyelashes: false,
+    shorts: false,
+    pal: {
+      ...HERO_PAL,
+      skin: '#e8b58e',
+      shade: '#cf9e78',
+      hair: '#282536',
+      hairHi: '#4a4560',
+      silver: '#c2bed0',
+      top: '#2e384d',
+      topShade: '#222a3b',
+      accent: '#c43e3e',
+      gold: '#454a59',
+      pant: '#1e2430',
+      pantLit: '#293142',
+      pantStripe: '#181d26',
+      shoe: '#222026',
+      shoeDark: '#16141a',
+      shoeHi: '#4a4654',
+      soleLine: '#9995a3',
+    },
+  },
+
+  // ===== DOST (SLIM YOUNG FRIEND — GREEN CASUAL HOODIE/TEE) =====
+  dost: {
+    name: 'Dost',
+    heightScale: 1.02,
+    headScale: 0.99,
+    bodyType: 'slim',
+    faceShape: 'angular_lean',
+    outfit: 'striped_tee',
+    hairStyle: 'lean_short',
+    mustache: null,
+    glasses: false,
+    eyelashes: false,
+    shorts: false,
+    pal: {
+      ...HERO_PAL,
+      skin: '#e2ab82',
+      shade: '#c8936c',
+      top: '#2e8b57',
+      topShade: '#236e44',
+      stripe: '#e8f0e8',
+      pant: '#2b3345',
+      pantLit: '#364057',
+      shoe: '#e08e36',
+      shoeDark: '#bf7526',
+      shoeHi: '#f5b773',
+    },
+  },
+};
+
+// Elderly archetypes (Dada & Dadi)
+CHARACTERS.dada = {
+  name: 'Dada',
+  heightScale: 0.98,
+  headScale: 1.0,
+  bodyType: 'average',
+  faceShape: 'broad_jaw',
+  outfit: 'nehru_vest',
+  hairStyle: 'seth',
+  mustache: 'papa_neat',
+  glasses: true,
+  eyelashes: false,
+  shorts: false,
+  pal: {
+    ...HERO_PAL,
+    skin: '#e5b38c',
+    shade: '#cb9a74',
+    hair: '#d2d4dc',
+    hairHi: '#eef0f5',
+    silver: '#ffffff',
+    top: '#f2ece1',
+    topShade: '#dcd4c6',
+    vest: '#6e5c4b',
+    vestShade: '#544537',
+    gold: '#c9a24b',
+    pant: '#4a4540',
+    pantLit: '#5c5650',
+    pantStripe: '#3a3530',
+    shoe: '#523a28',
+    shoeDark: '#3b291c',
+    shoeHi: '#73553e',
+  },
+};
+
+CHARACTERS.dadi = {
+  name: 'Dadi',
+  heightScale: 0.90,
+  headScale: 0.98,
+  bodyType: 'petite',
+  faceShape: 'oval_soft',
+  outfit: 'saree',
+  hairStyle: 'mummy',
+  mustache: null,
+  glasses: true,
+  eyelashes: true,
+  shorts: false,
+  pal: {
+    ...HERO_PAL,
+    skin: '#e6b793',
+    shade: '#cc9e7b',
+    hair: '#cfd2db',
+    hairHi: '#eceff5',
+    top: '#d9b99b',
+    topShade: '#bf9d7e',
+    blouse: '#9c4a3b',
+    blouseShade: '#7d382b',
+    gold: '#d4ab4e',
+    pant: '#b89476',
+    pantLit: '#cca88a',
+    pantStripe: '#a38063',
+    shoe: '#6b4738',
+    shoeDark: '#4f3327',
+    shoeHi: '#8a604e',
+  },
+};
+
+// Alias for backward compatibility
+CHARACTERS.priya = CHARACTERS.behen;
+
+const VALID_OUTFITS = new Set([
+  'hoodie', 'formal_shirt', 'blazer_suit', 'nehru_vest',
+  'saree', 'kurti_dupatta', 'chaiwala_kurta', 'striped_tee',
+]);
+
+// Safe fallback palette keys so mixing ANY outfit onto ANY character never renders missing/black colors
+const OUTFIT_DEFAULT_PAL = {
+  nehru_vest: { vest: '#6b3e2e', vestShade: '#522e21', gold: '#e0b24c' },
+  chaiwala_kurta: { apron: '#453b36', gamcha: '#d9453a', gamchaShade: '#b33229' },
+  saree: { blouse: '#8c2d3b', blouseShade: '#6e202c', gold: '#f0c665' },
+  kurti_dupatta: { dupatta: '#e86f5c', dupattaShade: '#c95645', gold: '#f0c665' },
+  blazer_suit: { accent: '#a82636' },
+  formal_shirt: { accent: '#c43e3e' },
+  striped_tee: { stripe: '#f7ca4d' },
+  hoodie: {},
+};
+
+const VALID_EMOTIONS = new Set(['happy', 'neutral', 'thinking', 'sad', 'angry', 'shocked']);
+const VALID_POSES = new Set(['standing', 'sitting']);
+const VALID_GESTURES = new Set(['idle', 'wave', 'explain', 'point', 'hold', 'thinking', 'celebrate', 'push']);
+const VALID_HAIRSTYLES = new Set(['behen', 'boss', 'chaiwala', 'chotu', 'dost', 'hero', 'kid_neat', 'lean_short', 'mummy', 'papa', 'seth']);
+const VALID_BODY_TYPES = new Set(['average', 'heavy', 'stocky', 'slim', 'petite', 'kid']);
+const VALID_VIEWS = new Set(['front', 'three_quarter', 'side', 'three_quarter_back', 'back']);
+const HAIRSTYLE_ALIASES = { boss: 'papa', chaiwala: 'lean_short', dost: 'lean_short', chotu: 'kid_neat' };
+function normHair(h) { return HAIRSTYLE_ALIASES[h] || h; }
+
+export function getRecommendedWalkSpeedMps(specOrKey = 'hero', walkSpeed = 2.0) {
+  const sp = typeof specOrKey === 'string' ? (CHARACTERS[specOrKey] || CHARACTERS.hero) : specOrKey;
+  return Number((0.25 * walkSpeed * (sp?.heightScale || 1.0)).toFixed(3));
+}
+const EMOTION_ALIASES = {
+  smile: 'happy',
+  excited: 'happy',
+  joy: 'happy',
+  calm: 'neutral',
+  surprised: 'shocked',
+  crying: 'sad',
+  worried: 'sad',
+  furious: 'angry',
+};
+
+/**
+ * Script-Driven Character Spec Factory
+ * Validates archetype & outfit names strictly and merges outfit palette defaults automatically.
+ */
+export function createCharacterSpec(baseKey = 'hero', overrides = {}) {
+  if (typeof baseKey !== 'string' || !CHARACTERS[baseKey]) {
+    throw new Error(`Unknown character archetype "${baseKey}". Valid archetypes: ${Object.keys(CHARACTERS).join(', ')}`);
+  }
+  const base = CHARACTERS[baseKey];
+  const outfit = overrides.outfit ?? base.outfit;
+  if (!VALID_OUTFITS.has(outfit)) {
+    throw new Error(`Unknown outfit "${outfit}". Valid outfits: ${[...VALID_OUTFITS].join(', ')}`);
+  }
+  const hairStyle = overrides.hairStyle ?? base.hairStyle;
+  if (hairStyle && !VALID_HAIRSTYLES.has(hairStyle)) {
+    throw new Error(`Unknown hairStyle "${hairStyle}". Valid hairStyles: ${[...VALID_HAIRSTYLES].join(', ')}`);
+  }
+  const bodyType = overrides.bodyType ?? base.bodyType;
+  if (bodyType && !VALID_BODY_TYPES.has(bodyType)) {
+    throw new Error(`Unknown bodyType "${bodyType}". Valid bodyTypes: ${[...VALID_BODY_TYPES].join(', ')}`);
+  }
+  const outfitDefaults = OUTFIT_DEFAULT_PAL[outfit] || {};
+  return {
+    ...base,
+    ...overrides,
+    outfit,
+    pal: {
+      ...outfitDefaults,
+      ...base.pal,
+      ...(overrides.pal || {}),
+    },
+  };
+}
+
+function resolveSpec(specOrKey) {
+  if (!specOrKey) return CHARACTERS.hero;
+  if (typeof specOrKey === 'object') {
+    return createCharacterSpec(specOrKey.base || 'hero', specOrKey);
+  }
+  if (!CHARACTERS[specOrKey]) {
+    throw new Error(`Unknown character archetype "${specOrKey}". Valid archetypes: ${Object.keys(CHARACTERS).join(', ')}`);
+  }
+  return CHARACTERS[specOrKey];
+}
+
+// ===== LOW-LEVEL EXACT BRICK2.PY DRAWING PRIMITIVES =====
+function drawPath(ctx, d, fill = null, sw = 4, st = HERO_PAL.ink, alpha = 1) {
+  const p = getPath(d);
+  ctx.save();
+  ctx.globalAlpha *= alpha;
+  ctx.lineJoin = 'round';
+  ctx.lineCap = 'round';
+  if (fill && fill !== 'none') {
+    ctx.fillStyle = fill;
+    ctx.fill(p);
+  }
+  if (sw > 0 && st && st !== 'none') {
+    ctx.strokeStyle = st;
+    ctx.lineWidth = sw;
+    ctx.stroke(p);
+  }
+  ctx.restore();
+}
+
+function drawEllipse(ctx, x, y, rx, ry, fill, sw = 0, st = HERO_PAL.ink, rotDeg = 0, alpha = 1) {
+  ctx.save();
+  ctx.globalAlpha *= alpha;
+  ctx.translate(x, y);
+  if (rotDeg) ctx.rotate((rotDeg * Math.PI) / 180);
+  ctx.beginPath();
+  ctx.ellipse(0, 0, Math.max(0.1, rx), Math.max(0.1, ry), 0, 0, Math.PI * 2);
+  if (fill && fill !== 'none') {
+    ctx.fillStyle = fill;
+    ctx.fill();
+  }
+  if (sw > 0 && st && st !== 'none') {
+    ctx.strokeStyle = st;
+    ctx.lineWidth = sw;
+    ctx.stroke();
+  }
+  ctx.restore();
+}
+
+function drawRect(ctx, x, y, w, h, r, fill, st = null, sw = 0) {
+  ctx.save();
+  ctx.beginPath();
+  ctx.roundRect(x, y, w, h, r);
+  if (fill && fill !== 'none') {
+    ctx.fillStyle = fill;
+    ctx.fill();
+  }
+  if (sw > 0 && st && st !== 'none') {
+    ctx.strokeStyle = st;
+    ctx.lineWidth = sw;
+    ctx.stroke();
+  }
+  ctx.restore();
+}
+
+function drawArmStroke(ctx, d, col, ink = HERO_PAL.ink, outerW = 25, innerW = 17) {
+  drawPath(ctx, d, null, outerW, ink);
+  drawPath(ctx, d, null, innerW, col);
+}
+
+// ===== PURE ROUNDED CARTOON HANDS + CLEAN PROP HOLD =====
+function drawProp(ctx, propType, x, y, dir = 1) {
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.scale(dir, 1);
+  if (propType === 'kulhad') {
+    drawPath(ctx, 'M-11,-17 H11 L8,5 Q0,8 -8,5 Z', '#c46c3e', 3, HERO_PAL.ink);
+    drawEllipse(ctx, 0, -17, 11, 3.2, '#6b3a1e', 2.2, HERO_PAL.ink);
+    drawPath(ctx, 'M-4,-23 Q-7,-29 -3,-34 M3,-24 Q6,-30 2,-36', null, 2.2, 'rgba(255,255,255,0.85)');
+  } else if (propType === 'phone') {
+    drawRect(ctx, -9, -19, 18, 30, 3.5, '#1e2433', HERO_PAL.ink, 2.8);
+    drawRect(ctx, -6.5, -15, 13, 21, 1.5, '#59b4ff');
+  } else if (propType === 'note500') {
+    drawRect(ctx, -18, -12, 36, 18, 2.5, '#92a896', HERO_PAL.ink, 2.5);
+    drawEllipse(ctx, 0, -3, 5, 5, '#c6d6c9', 1.6, HERO_PAL.ink);
+  }
+  ctx.restore();
+}
+
+function drawHandPose(ctx, x, y, col = HERO_PAL.skin, dir = 1, pose = 'relaxed', prop = null, handScale = 1.0) {
+  const ink = HERO_PAL.ink;
+  if (prop) {
+    drawProp(ctx, prop, x + dir * 2, y - 6, dir || 1);
+    drawEllipse(ctx, x, y + 2, 9.2 * handScale, 8.6 * handScale, col, 3.5, ink);
+    return;
+  }
+  drawEllipse(ctx, x, y, 8.8 * handScale, 9.6 * handScale, col, 3.5, ink);
+}
+
+// ===== 2D COMIC FX LAYER =====
+function drawComicFX(ctx, fx, t = 0) {
+  if (!fx) return;
+  const bob = Math.sin(t * 10) * 2.5;
+  if (fx === 'sweat') {
+    drawPath(ctx, `M342,${266 + bob} Q351,${282 + bob} 342,${290 + bob} Q333,${282 + bob} 342,${266 + bob} Z`, '#7cc8ff', 2.8, HERO_PAL.ink);
+    drawEllipse(ctx, 340, 281 + bob, 2, 3.5, '#ffffff', 0);
+  } else if (fx === 'steam') {
+    const p = (t * 2.5) % 1;
+    const a = 1 - p * 0.65;
+    drawEllipse(ctx, 344 + p * 14, 248 - p * 22, 8 + p * 5, 7 + p * 4, '#ffffff', 2.5, HERO_PAL.ink, 0, a);
+    drawEllipse(ctx, 354 + p * 18, 242 - p * 26, 6 + p * 4, 5 + p * 3, '#ffffff', 2.2, HERO_PAL.ink, 0, a);
+  } else if (fx === 'bulb') {
+    drawEllipse(ctx, 348, 236 + bob, 13, 14, '#ffe45e', 3, HERO_PAL.ink);
+    drawRect(ctx, 343, 249 + bob, 10, 6, 2, '#9aa5b8', HERO_PAL.ink, 2.4);
+    drawPath(ctx, `M348,${215 + bob} V${208 + bob} M366,${236 + bob} H${373 + bob} M362,${221 + bob} L${367 + bob},${216 + bob}`, null, 2.8, '#f5a623');
+  } else if (fx === 'tension') {
+    drawPath(ctx, 'M242,272 V290 M250,270 V292 M258,273 V289', null, 2.4, '#362c4a', 0.7);
+  }
+}
+
+// ===== SHAPE LANGUAGE: DISTINCT FACE GEOMETRIES =====
+function getFaceShapePath(faceShape) {
+  switch (faceShape) {
+    case 'broad_jaw': // Seth ji v1.0 / Papa / Boss — broad heavy-jawed mature uncle silhouette
+      return {
+        d: 'M210,308 C210,250 240,226 283,226 C326,226 356,250 356,308 C358,348 338,378 283,380 C228,378 208,348 210,308 Z',
+        earL: [209, 316, 11, 16],
+        earR: [357, 316, 11, 16],
+        shade: 'M195,220 H266 C271,298 264,358 248,392 H195 Z',
+        rim: 'M348,274 C354,308 352,346 332,368',
+        eyeX: [257, 307],
+        eyeY: 307,
+      };
+    case 'oval_soft': // Mummy / Behen / Priya — softer narrower oval female face
+      return {
+        d: 'M222,306 C222,250 248,228 283,228 C318,228 344,250 344,306 C344,344 320,375 283,377 C246,375 222,344 222,306 Z',
+        earL: [220, 316, 8.5, 13],
+        earR: [346, 316, 8.5, 13],
+        shade: 'M208,224 H268 C271,298 264,352 250,384 H208 Z',
+        rim: 'M338,274 C342,306 340,342 322,364',
+        eyeX: [261, 304],
+        eyeY: 308,
+      };
+    case 'angular_lean': // Chaiwala / Slim Dost — narrower longer lean jaw
+      return {
+        d: 'M220,305 C220,250 247,228 283,228 C319,228 346,250 346,305 C346,342 325,376 283,379 C241,376 220,342 220,305 Z',
+        earL: [218, 315, 9.5, 14.5],
+        earR: [348, 315, 9.5, 14.5],
+        shade: 'M205,224 H267 C270,298 263,354 248,386 H205 Z',
+        rim: 'M340,272 C344,306 342,342 324,366',
+        eyeX: [260, 305],
+        eyeY: 308,
+      };
+    case 'cute_kid': // Chotu — fuller soft round cheeks, slightly compact height
+      return {
+        d: 'M213,312 C213,254 244,232 283,232 C322,232 353,254 353,312 C355,350 330,378 283,378 C236,378 211,350 213,312 Z',
+        earL: [212, 318, 10, 14],
+        earR: [354, 318, 10, 14],
+        shade: 'M200,226 H268 C272,298 265,352 250,386 H200 Z',
+        rim: 'M345,278 C351,310 348,344 330,366',
+        eyeX: [258, 307],
+        eyeY: 311,
+      };
+    default: // 'round' — exact locked Hero v18.5 circle!
+      return null;
+  }
+}
+
+// ===== CLEAN SIMPLE HAIRSTYLES (ZERO BLACK CAPE / ZERO WEIRD SPIKES) =====
+function drawBackHairBehindHead(ctx, hairStyle, pal) {
+  if (hairStyle === 'mummy') {
+    // Neat classic Indian low bun (juda) behind nape — clean and simple!
+    drawEllipse(ctx, 283, 358, 25, 22, pal.hair, 4.2, pal.ink);
+    drawEllipse(ctx, 283, 354, 14, 6, pal.hairHi, 0, null, -6);
+  } else if (hairStyle === 'behen') {
+    // Clean simple chin/collar-length bob framing the neck cleanly (NO big black tent!)
+    drawPath(
+      ctx,
+      'M219,304 C216,252 246,225 283,225 C320,225 350,252 347,304 C350,342 344,368 332,378 L314,376 L252,376 L234,378 C222,368 216,342 219,304 Z',
+      pal.hair,
+      4.2,
+      pal.ink
+    );
+  }
+}
+
+function drawFrontHair(ctx, rawHair, turn, pal) {
+  const hairStyle = normHair(rawHair);
+  if (hairStyle === 'seth') {
+    // Exact locked Seth ji v1.0 receding side-parted hair + silver temples
+    const d = turn
+      ? 'M211,302 C210,254 242,224 290,224 C336,224 358,252 355,296 L352,302 C345,274 330,260 302,258 C272,256 244,262 228,278 C219,286 214,294 211,302 Z'
+      : 'M210,302 C209,252 240,224 283,224 C326,224 357,252 356,302 L352,302 C344,274 328,260 298,258 C268,256 240,262 224,278 C216,286 213,294 210,302 Z';
+    drawPath(ctx, d, pal.hair, 4.5, pal.ink);
+    drawEllipse(ctx, 286, 244, 38, 8.5, pal.hairHi, 0, null, -5);
+    drawPath(ctx, 'M215,284 Q219,295 215,304', null, 3.5, pal.silver || '#b7b3c4');
+    if (!turn) drawPath(ctx, 'M351,284 Q347,295 351,304', null, 3.5, pal.silver || '#b7b3c4');
+  } else if (hairStyle === 'papa') {
+    // Neat classic side-parted dad hair (fuller top than Seth ji)
+    const d = 'M210,304 C208,248 242,220 286,220 C332,220 358,248 356,298 L352,304 C342,276 322,266 292,266 L298,256 C272,264 244,268 224,282 C216,289 213,296 210,304 Z';
+    drawPath(ctx, d, pal.hair, 4.5, pal.ink);
+    drawEllipse(ctx, 284, 242, 40, 9.5, pal.hairHi, 0, null, -6);
+    drawPath(ctx, 'M215,286 Q219,296 215,304', null, 3.0, pal.silver || '#b7b3c4');
+  } else if (hairStyle === 'mummy') {
+    // Clean center-parted warm Indian mother hair (ZERO bindi/teeka!)
+    const d = 'M220,306 C216,252 246,224 283,224 C320,224 350,252 346,306 C336,282 314,270 283,262 C252,270 230,282 220,306 Z';
+    drawPath(ctx, d, pal.hair, 4.4, pal.ink);
