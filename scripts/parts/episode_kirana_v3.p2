@@ -1,0 +1,701 @@
+        window.__removablePouches.push(p);
+      }
+    }
+  }
+});
+
+// Grounded 3D Shopping Carts pushed by real characters!
+const cartMummy = buildShoppingCart();
+cartMummy.position.set(-0.62, 0, -3.0);
+superWorld.add(cartMummy);
+
+const cartPapa = buildShoppingCart();
+cartPapa.rotation.y = Math.PI;
+cartPapa.position.set(0.65, 0, -6.2);
+superWorld.add(cartPapa);
+
+// Supermarket Characters
+const heroSuper = createChar2DMesh(THREE, 'hero', 1.66);
+heroSuper.group.position.set(0.25, 0, -1.45);
+superChars.add(heroSuper.group);
+
+const shopperMummy = createChar2DMesh(THREE, 'mummy', 1.58);
+shopperMummy.group.position.set(-0.62, 0, -3.72);
+superChars.add(shopperMummy.group);
+
+const shopperPapa = createChar2DMesh(THREE, 'papa', 1.74);
+shopperPapa.group.position.set(0.65, 0, -5.45);
+superChars.add(shopperPapa.group);
+
+
+// ============================================================================
+// SCENE 3: SUNLIT WHOLESALE MANDI COURTYARD (15.0s - 25.43s)
+// ============================================================================
+const mandiWorld = new THREE.Group();
+const mandiChars = new THREE.Group();
+
+const mandiFloor = addShadow(new THREE.Mesh(
+  new THREE.PlaneGeometry(36, 36),
+  new THREE.MeshStandardMaterial({ color: '#b89f82', roughness: 0.90 })
+), false, true);
+mandiFloor.rotation.x = -Math.PI / 2;
+mandiWorld.add(mandiFloor);
+
+// Warm brick-and-plaster mandi arcade along back (z = -7.5) & left (x = -5.5)
+const brickPlaster = makePlasterPair('#c78a65', 61, 3.0, 1.2);
+const arcadeWall = addShadow(new THREE.Mesh(
+  new THREE.BoxGeometry(18, 4.4, 0.45),
+  new THREE.MeshStandardMaterial({ map: brickPlaster.map, bumpMap: brickPlaster.bumpMap, bumpScale: 0.02, roughness: 0.88 })
+));
+arcadeWall.position.set(0, 2.2, -7.8);
+mandiWorld.add(arcadeWall);
+
+// Arcade pillars + cornice along back wall for rich Indian mandi depth!
+for (let px = -7.2; px <= 7.2; px += 2.4) {
+  const pil = addShadow(new THREE.Mesh(
+    new THREE.BoxGeometry(0.42, 4.2, 0.55),
+    new THREE.MeshStandardMaterial({ color: '#d8be98', roughness: 0.86 })
+  ));
+  pil.position.set(px, 2.1, -7.45);
+  mandiWorld.add(pil);
+}
+const cornice = addShadow(new THREE.Mesh(
+  new THREE.BoxGeometry(18.4, 0.32, 0.85),
+  new THREE.MeshStandardMaterial({ color: '#9c5a3c', roughness: 0.85 })
+));
+cornice.position.set(0, 4.35, -7.55);
+mandiWorld.add(cornice);
+
+// Distant mandi godown roofs & trees beyond courtyard
+const mandiTreeL = buildTree(1.3, 3);
+mandiTreeL.position.set(-6.2, 0, -5.2);
+mandiWorld.add(mandiTreeL);
+const mandiTreeR = buildTree(1.2, 4);
+mandiTreeR.position.set(6.4, 0, -5.8);
+mandiWorld.add(mandiTreeR);
+
+// Parked Indian Mini Loading Tempo (grounded at y = 0!)
+const tempo = buildMiniTempo();
+tempo.position.set(2.25, 0, -3.8);
+tempo.rotation.y = -0.58;
+mandiWorld.add(tempo);
+
+// Wooden Shipping Pallets stacked with branded cartons & gleaming Dadaji Gold zipper pouches!
+const palletMat = new THREE.MeshStandardMaterial({ map: warmWood.map, roughness: 0.86 });
+const cartonMat = new THREE.MeshStandardMaterial({ color: '#b5844e', roughness: 0.82 });
+
+const palletL = addShadow(new THREE.Mesh(new THREE.BoxGeometry(1.5, 0.14, 1.2), palletMat));
+palletL.position.set(-2.1, 0.07, -2.5);
+mandiWorld.add(palletL);
+for (let r = 0; r < 2; r++) {
+  for (let c = 0; c < 2; c++) {
+    for (let st = 0; st < 3; st++) {
+      const bx = addShadow(new THREE.Mesh(new THREE.BoxGeometry(0.62, 0.44, 0.52), cartonMat));
+      bx.position.set(-2.42 + r * 0.65, 0.36 + st * 0.45, -2.78 + c * 0.56);
+      mandiWorld.add(bx);
+    }
+  }
+}
+
+// FOREGROUND PACKAGING / CONTRAST TABLE (z = -0.35): Open Bori (₹50) vs Glossy Zipper Pouch (₹80)!
+const contrastTable = buildShopCounter({ width: 1.95, depth: 0.74, height: 0.72, woodPair: warmWood });
+contrastTable.position.set(0.0, 0, -0.35);
+mandiWorld.add(contrastTable);
+
+// Left side of table: small open burlap sack of loose rice + ₹50/kg stake
+const contrastBori = buildOrganicSack({ scaleY: 0.92, grainColor: '#ddd5c2' });
+contrastBori.scale.setScalar(0.72);
+contrastBori.position.set(-0.46, 0.72, -0.32);
+mandiWorld.add(contrastBori);
+const contrastTag50 = buildPriceStake('₹50 / kg');
+contrastTag50.scale.setScalar(0.85);
+contrastTag50.position.set(-0.46, 0.98, -0.22);
+mandiWorld.add(contrastTag50);
+
+// Right side of table: gleaming pyramid of 5 Dadaji Gold ₹80/kg Zipper Pouches!
+const pouchCoords = [
+  [0.24, 0.72, -0.28], [0.46, 0.72, -0.28], [0.68, 0.72, -0.28],
+  [0.35, 0.72, -0.44], [0.57, 0.72, -0.44],
+];
+pouchCoords.forEach(([px, py, pz]) => {
+  const p = buildZipperPouch(1.15, pouchTexBrand);
+  p.position.set(px, py, pz);
+  p.rotation.y = -0.14;
+  mandiWorld.add(p);
+});
+
+// Mandi Characters (Hero + Dada ji + Background Worker)
+const heroMandi = createChar2DMesh(THREE, 'hero', 1.66);
+heroMandi.group.position.set(-0.55, 0, -1.65);
+mandiChars.add(heroMandi.group);
+
+const dadaMandi = createChar2DMesh(THREE, 'dada', 1.64);
+dadaMandi.group.position.set(0.55, 0, -1.65);
+mandiChars.add(dadaMandi.group);
+
+const workerMandi = createChar2DMesh(THREE, 'chaiwala', 1.66);
+workerMandi.group.position.set(-3.2, 0, -4.6);
+mandiChars.add(workerMandi.group);
+
+
+
+// ============================================================================
+// V3 ANIMATED PHYSICAL PROPS (SHOW, DON'T TELL)
+// ============================================================================
+function clamp01(x) { return Math.max(0, Math.min(1, x)); }
+function lerp(a, b, t) { return a + (b - a) * t; }
+function easeOutExpo(x) { const c = clamp01(x); return c >= 1 ? 1 : 1 - Math.pow(2, -10 * c); }
+function easeOutBack(x) {
+  const c = clamp01(x), c1 = 1.70158, c3 = c1 + 1;
+  return 1 + c3 * Math.pow(c - 1, 3) + c1 * Math.pow(c - 1, 2);
+}
+
+// --- 1A. KIRANA: Street Scooter (Shot 1) ---
+const scooter = new THREE.Group();
+const scBodyMat = new THREE.MeshStandardMaterial({ color: '#2b6b7a', roughness: 0.42, metalness: 0.25 });
+const scDarkMat = new THREE.MeshStandardMaterial({ color: '#222428', roughness: 0.85 });
+const scBody = addShadow(new THREE.Mesh(new THREE.BoxGeometry(1.15, 0.42, 0.46), scBodyMat));
+scBody.position.set(0, 0.46, 0);
+scooter.add(scBody);
+const scStem = addShadow(new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.65, 0.36), scBodyMat));
+scStem.position.set(0.46, 0.78, 0);
+scStem.rotation.z = -0.18;
+scooter.add(scStem);
+const scSeat = addShadow(new THREE.Mesh(new THREE.BoxGeometry(0.62, 0.12, 0.34), scDarkMat));
+scSeat.position.set(-0.18, 0.72, 0);
+scooter.add(scSeat);
+for (const wx of [-0.42, 0.42]) {
+  const wh = addShadow(new THREE.Mesh(new THREE.CylinderGeometry(0.20, 0.20, 0.12, 16), scDarkMat));
+  wh.rotation.x = Math.PI / 2;
+  wh.position.set(wx, 0.20, 0);
+  scooter.add(wh);
+}
+scooter.position.set(-6.0, 0.0, 2.85);
+kiranaWorld.add(scooter);
+
+// --- 1B. KIRANA: Animated Brass Scoop + Pouring Rice Grains + Paper Bag (Shot 2) ---
+const brassMat = new THREE.MeshStandardMaterial({ color: '#d4a644', roughness: 0.34, metalness: 0.72 });
+const scoopGroup = new THREE.Group();
+const scoopCup = addShadow(new THREE.Mesh(new THREE.CylinderGeometry(0.068, 0.052, 0.14, 14, 1, false), brassMat));
+scoopCup.rotation.z = Math.PI / 2;
+scoopGroup.add(scoopCup);
+const scoopHandle = addShadow(new THREE.Mesh(new THREE.CylinderGeometry(0.014, 0.016, 0.16, 10), brassMat));
+scoopHandle.rotation.z = Math.PI / 2;
+scoopHandle.position.set(-0.14, 0.02, 0);
+scoopGroup.add(scoopHandle);
+scoopGroup.position.set(0.25, 0.96, -0.28);
+kiranaWorld.add(scoopGroup);
+
+// Brown paper bag grounded right next to hero bori
+const brownBag = addShadow(new THREE.Mesh(
+  new THREE.BoxGeometry(0.22, 0.28, 0.16),
+  new THREE.MeshStandardMaterial({ color: '#b88c5a', roughness: 0.88 })
+));
+brownBag.position.set(0.56, 0.28, -0.18);
+brownBag.rotation.y = -0.25;
+kiranaWorld.add(brownBag);
+
+// 32 individual white rice grains falling from scoop into paper bag!
+const grainGeo = new THREE.SphereGeometry(0.011, 6, 5);
+grainGeo.scale(0.65, 1.4, 0.65);
+const grainMat = new THREE.MeshStandardMaterial({ color: '#f3efe4', roughness: 0.55 });
+const kiranaGrains = [];
+for (let i = 0; i < 32; i++) {
+  const g = new THREE.Mesh(grainGeo, grainMat);
+  g.visible = false;
+  kiranaWorld.add(g);
+  kiranaGrains.push(g);
+}
+
+// --- 1C. KIRANA: Animated 2-Pan Brass Taraju (Weighing Scale) + 20 KG Weight (Shot 3) ---
+const tarajuGroup = new THREE.Group();
+tarajuGroup.position.set(0.35, 1.02, -1.08);
+const tarajuPost = addShadow(new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.024, 0.44, 12), brassMat));
+tarajuPost.position.y = 0.22;
+tarajuGroup.add(tarajuPost);
+const tarajuBeam = new THREE.Group();
+tarajuBeam.position.set(0, 0.42, 0);
+const beamBar = addShadow(new THREE.Mesh(new THREE.BoxGeometry(0.56, 0.022, 0.022), brassMat));
+tarajuBeam.add(beamBar);
+for (const side of [-1, 1]) {
+  const rod = new THREE.Mesh(new THREE.CylinderGeometry(0.006, 0.006, 0.24, 8), brassMat);
+  rod.position.set(side * 0.24, -0.12, 0);
+  tarajuBeam.add(rod);
+  const pan = addShadow(new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.08, 0.024, 16), brassMat));
+  pan.position.set(side * 0.24, -0.24, 0);
+  tarajuBeam.add(pan);
+}
+// Iron 20 KG weight sitting in left pan
+const ironWeight = addShadow(new THREE.Mesh(
+  new THREE.CylinderGeometry(0.055, 0.068, 0.075, 8),
+  new THREE.MeshStandardMaterial({ color: '#2b2d30', roughness: 0.62, metalness: 0.55 })
+));
+ironWeight.position.set(-0.24, -0.19, 0);
+tarajuBeam.add(ironWeight);
+tarajuGroup.add(tarajuBeam);
+kiranaWorld.add(tarajuGroup);
+
+// --- 2A. SUPERMARKET: Hero ₹80 Spotlight Glint + Glossy Tag + Dropping Cart Pouches (Shots 5, 6, 7) ---
+const glintSpot = new THREE.PointLight('#fff4cf', 2.8, 3.2, 1.5);
+glintSpot.position.set(1.05, 1.48, -1.60);
+superWorld.add(glintSpot);
+
+// Dedicated hero ₹80/kg glossy badge mounted on hero shelf for Shot 6 crash-zoom!
+const badge80Tex = makeSignTexture(['SHAHI BASMATI', '₹80 / KG'], '#151821', '#f7d560', '#d9a841', 512, 256);
+const badge80 = addShadow(new THREE.Mesh(
+  new THREE.BoxGeometry(0.025, 0.20, 0.42),
+  new THREE.MeshStandardMaterial({ map: badge80Tex, roughness: 0.25, metalness: 0.15 })
+));
+badge80.position.set(1.30, 1.54, -1.58);
+superWorld.add(badge80);
+
+// 4 animated dropping pouches that arc into rolling shopping carts in Shot 7!
+const droppingPouches = [];
+for (let i = 0; i < 4; i++) {
+  const dp = buildZipperPouch(0.95, pouchTex80);
+  dp.visible = false;
+  superWorld.add(dp);
+  droppingPouches.push(dp);
+}
+
+// Golden Idea Spark above Hero in Shot 8!
+const ideaSpark = new THREE.Mesh(
+  new THREE.OctahedronGeometry(0.11, 0),
+  new THREE.MeshStandardMaterial({ color: '#ffd84d', emissive: '#ffbe26', emissiveIntensity: 1.8, roughness: 0.2 })
+);
+ideaSpark.visible = false;
+superWorld.add(ideaSpark);
+
+// --- 3. NEW SCENE 4: SUNLIT PACKAGING BENCH (15.15s - 18.50s, Shots 9 & 10) ---
+const packWorld = new THREE.Group();
+const packChars = new THREE.Group(); // Zero faces! Pure product action!
+const packWood = makeWoodPair('#9e6f43', 303);
+
+const packTable = addShadow(new THREE.Mesh(
+  new THREE.BoxGeometry(4.2, 0.12, 2.8),
+  new THREE.MeshStandardMaterial({ map: packWood.map, bumpMap: packWood.bumpMap, bumpScale: 0.014, roughness: 0.78 })
+), false, true);
+packTable.position.set(0, 0.80, 0);
+packWorld.add(packTable);
+
+// Warm workshop backdrop behind table so 45° Shot 10 has rich warm bokeh depth!
+const packBackWall = new THREE.Mesh(
+  new THREE.PlaneGeometry(14, 8),
+  new THREE.MeshStandardMaterial({ color: '#c9a378', roughness: 0.90 })
+);
+packBackWall.position.set(0, 2.2, -2.6);
+packWorld.add(packBackWall);
+
+// Left: fanned flat stack of 5 empty ₹3 zipper pouches
+const flatPouchTex = makePouchTexture('ZIPPER POUCH', 'EMPTY • ₹3/-', '#2d9c6f');
+const flatPouches = [];
+for (let i = 0; i < 5; i++) {
+  const fp = addShadow(new THREE.Mesh(
+    new THREE.BoxGeometry(0.24, 0.016, 0.34),
+    new THREE.MeshStandardMaterial({ map: flatPouchTex, roughness: 0.32, metalness: 0.12 })
+  ));
+  fp.position.set(-0.62 + i * 0.055, 0.87 + i * 0.018, 0.05);
+  fp.rotation.y = -0.35 + i * 0.14;
+  packWorld.add(fp);
+  flatPouches.push(fp);
+}
+
+// Crisp ₹3/- Wooden Price Card on left
+const tag3Tex = makeSignTexture(['₹3 / POUCH'], '#14523b', '#f8e6b4', '#e0b24c', 512, 220);
+const tag3Card = addShadow(new THREE.Mesh(
+  new THREE.BoxGeometry(0.38, 0.02, 0.18),
+  new THREE.MeshStandardMaterial({ map: tag3Tex, roughness: 0.55 })
+));
+tag3Card.position.set(-0.56, 0.875, 0.40);
+tag3Card.rotation.y = 0.08;
+packWorld.add(tag3Card);
+
+// Center-right: Open bowl of crisp white basmati rice + animated pouring scoop (Shot 9)
+const riceBowl = addShadow(new THREE.Mesh(
+  new THREE.CylinderGeometry(0.24, 0.16, 0.13, 20),
+  new THREE.MeshStandardMaterial({ color: '#7a4828', roughness: 0.72 })
+));
+riceBowl.position.set(0.02, 0.925, -0.32);
+packWorld.add(riceBowl);
+const riceMound = new THREE.Mesh(
+  new THREE.SphereGeometry(0.21, 16, 10, 0, Math.PI * 2, 0, Math.PI * 0.5),
+  grainMat
+);
+riceMound.scale.y = 0.45;
+riceMound.position.set(0.02, 0.97, -0.32);
+packWorld.add(riceMound);
+
+const packScoop = new THREE.Group();
+const pScoopCup = addShadow(new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.045, 0.13, 14), brassMat));
+pScoopCup.rotation.z = Math.PI / 2;
+packScoop.add(pScoopCup);
+const pScoopH = addShadow(new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.014, 0.16, 10), brassMat));
+pScoopH.rotation.z = Math.PI / 2;
+pScoopH.position.set(-0.13, 0.015, 0);
+packScoop.add(pScoopH);
+packScoop.position.set(0.16, 1.24, 0.02);
+packWorld.add(packScoop);
+
+const packGrains = [];
+for (let i = 0; i < 28; i++) {
+  const g = new THREE.Mesh(grainGeo, grainMat);
+  g.visible = false;
+  packWorld.add(g);
+  packGrains.push(g);
+}
+
+// Right: Hero Standing Emerald Zipper Pouch for Shot 10 (Zipper Track + Dropping Brand Stamp!)
+const blankEmeraldTex = makePouchTexture('', '', '#d9a841');
+const heroPackPouch = buildZipperPouch(1.45, blankEmeraldTex);
+heroPackPouch.position.set(0.54, 0.86, 0.04);
+packWorld.add(heroPackPouch);
+
+// Golden Zipper Track + Moving Slider Glint across top of heroPackPouch!
+const zipTrack = new THREE.Mesh(
+  new THREE.BoxGeometry(0.32, 0.018, 0.025),
+  new THREE.MeshStandardMaterial({ color: '#f2c94c', emissive: '#a67c14', emissiveIntensity: 0.45, metalness: 0.7, roughness: 0.25 })
+);
+zipTrack.position.set(0.54, 1.32, 0.11);
+packWorld.add(zipTrack);
+const zipSlider = new THREE.Mesh(
+  new THREE.BoxGeometry(0.048, 0.042, 0.048),
+  new THREE.MeshStandardMaterial({ color: '#ffe066', emissive: '#e6a817', emissiveIntensity: 0.9, metalness: 0.8, roughness: 0.18 })
+);
+zipSlider.position.set(0.38, 1.32, 0.125);
+packWorld.add(zipSlider);
+
+// Crisp "DADAJI GOLD" Brand Sticker that physically stamps onto the pouch front!
+const stampTex = makeSignTexture(['DADAJI GOLD', 'PREMIUM BASMATI'], '#144d38', '#f7d560', '#e0b24c', 512, 280);
+const brandStamp = addShadow(new THREE.Mesh(
+  new THREE.BoxGeometry(0.28, 0.18, 0.012),
+  new THREE.MeshStandardMaterial({ map: stampTex, roughness: 0.28, metalness: 0.12 })
+));
+brandStamp.position.set(0.54, 1.12, 0.42);
+brandStamp.visible = false;
+packWorld.add(brandStamp);
+
+// Extra stacked finished pouches behind on packaging bench for richness
+for (let i = 0; i < 4; i++) {
+  const fp = buildZipperPouch(1.1, pouchTexBrand);
+  fp.position.set(0.92 + (i % 2) * 0.24, 0.86, -0.28 - Math.floor(i / 2) * 0.22);
+  fp.rotation.y = -0.25;
+  packWorld.add(fp);
+}
+
+// --- 4. MANDI: Worker Carrying Branded Carton + 3x Golden Coin Profit Towers (Shots 11, 13) ---
+const carriedCarton = addShadow(new THREE.Mesh(
+  new THREE.BoxGeometry(0.54, 0.38, 0.44),
+  new THREE.MeshStandardMaterial({ color: '#b5844e', roughness: 0.80 })
+));
+const cartonLabel = new THREE.Mesh(
+  new THREE.PlaneGeometry(0.40, 0.22),
+  new THREE.MeshStandardMaterial({ map: stampTex, roughness: 0.45 })
+);
+cartonLabel.position.set(0, 0, 0.222);
+carriedCarton.add(cartonLabel);
+carriedCarton.position.set(-1.6, 1.05, -2.8);
+mandiWorld.add(carriedCarton);
+
+// 3 Gleaming Golden Coin / Profit Towers beside contrast table pouches (Shot 13 Climax!)
+const goldCoinMat = new THREE.MeshStandardMaterial({ color: '#f2c144', emissive: '#6e4d08', emissiveIntensity: 0.22, metalness: 0.82, roughness: 0.22 });
+function buildCoinTower(coinsCount) {
+  const g = new THREE.Group();
+  for (let i = 0; i < coinsCount; i++) {
+    const c = addShadow(new THREE.Mesh(new THREE.CylinderGeometry(0.088, 0.088, 0.024, 20), goldCoinMat));
+    c.position.y = 0.012 + i * 0.026;
+    g.add(c);
+  }
+  return g;
+}
+const coinTower1 = buildCoinTower(6);
+coinTower1.position.set(0.22, 0.72, -0.02);
+const coinTower2 = buildCoinTower(12);
+coinTower2.position.set(0.44, 0.72, -0.02);
+const coinTower3 = buildCoinTower(19);
+coinTower3.position.set(0.66, 0.72, -0.02);
+coinTower1.visible = coinTower2.visible = coinTower3.visible = false;
+mandiWorld.add(coinTower1, coinTower2, coinTower3);
+
+// Crisp "3X PROFIT" Golden Badge floating cleanly above Tower 3 on final beat!
+const badge3xTex = makeSignTexture(['3X MUNAFA!'], '#8a1c14', '#ffe27a', '#f2c144', 512, 180);
+const badge3x = addShadow(new THREE.Mesh(
+  new THREE.BoxGeometry(0.56, 0.20, 0.03),
+  new THREE.MeshStandardMaterial({ map: badge3xTex, roughness: 0.28, metalness: 0.18 })
+));
+badge3x.position.set(0.44, 1.38, -0.02);
+badge3x.visible = false;
+mandiWorld.add(badge3x);
+
+// ============================================================================
+// MULTI-SCENE MANAGER & 13-SHOT VIRAL CINEMA DIRECTOR (v3.0 — 25.43s)
+// ============================================================================
+const skyMorning = buildNaturalSky('morning', 41);
+const skySuper = buildNaturalSky('day', 77);
+const skyGolden = buildNaturalSky('sunset', 91);
+
+worldScene.add(kiranaWorld, superWorld, packWorld, mandiWorld);
+charScene.add(kiranaChars, superChars, packChars, mandiChars);
+
+const sceneManager = createStorySceneManager([
+  { id: 'kirana',      start: 0.00,  end: 6.60,  worldGroup: kiranaWorld, charGroup: kiranaChars, bgTex: skyMorning },
+  { id: 'supermarket', start: 6.60,  end: 15.15, worldGroup: superWorld,  charGroup: superChars,  bgTex: skySuper },
+  { id: 'packaging',   start: 15.15, end: 18.50, worldGroup: packWorld,   charGroup: packChars,   bgTex: skyGolden },
+  { id: 'mandi',       start: 18.50, end: 26.00, worldGroup: mandiWorld,  charGroup: mandiChars,  bgTex: skyGolden },
+], worldScene);
+
+const director = createCinemaDirector(camera, [
+  // 1 (0.00-2.10s): ESTABLISHING_CRANE — Golden morning gali crane-down into open kirana shop
+  { start: 0.00,  end: 2.10,  move: 'craneDown', path: [[2.5, 2.55, 4.5], [1.45, 1.85, 3.2], [0.55, 1.46, 2.25]], fromLook: [-0.2, 1.15, -1.2], toLook: [-0.2, 1.05, -1.25], fromFov: 44, toFov: 40 },
+  // 2 (2.10-4.15s): MACRO_ACTION — Crash-zoom onto brass scoop pouring white rice from bori into bag + ₹50 stake!
+  { start: 2.10,  end: 4.15,  move: 'crashZoom', fromPos: [1.05, 1.32, 1.05], toPos: [0.68, 1.02, 0.56], fromLook: [0.36, 0.68, -0.25], toLook: [0.40, 0.64, -0.24], fromFov: 42, toFov: 34 },
+  // 3 (4.15-6.60s): DUTCH_LOW_ANGLE — 4.8° dutch tilt dolly-in on brass taraju tilting to 20kg + empty counter
+  { start: 4.15,  end: 6.60,  move: 'dutchTension', fromPos: [-0.85, 1.30, 1.55], toPos: [-0.32, 1.24, 0.85], fromLook: [0.18, 1.15, -1.15], toLook: [0.22, 1.16, -1.12], fromFov: 40, toFov: 36, fromRoll: -4.8, toRoll: -3.2 },
+  // 4 (6.60-8.30s): LOW_TRACK_GLIDE — Fast whip glide down cool-blue AC supermarket aisle!
+  { start: 6.60,  end: 8.30,  move: 'whipPan', path: [[-0.45, 1.18, 3.1], [-0.12, 1.24, 1.35], [0.12, 1.32, 0.15]], fromLook: [0.0, 1.25, -5.2], toLook: [0.65, 1.32, -2.4], fromFov: 48, toFov: 42 },
+  // 5 (8.30-9.80s): ORBIT_HERO — 35° orbital reveal around gleaming glossy ₹80 zipper pouches (zero faces!)
+  { start: 8.30,  end: 9.80,  move: 'orbitReveal', orbit: { center: [1.56, 1.42, -1.62], fromRadius: 1.22, toRadius: 1.04, startDeg: -68, endDeg: -108, fromY: 1.54, toY: 1.38 }, fromLook: [1.56, 1.42, -1.62], toLook: [1.56, 1.40, -1.62], fromFov: 36, toFov: 34 },
+  // 6 (9.80-12.30s): MACRO_PRICE_PUNCH — Crash-zoom impact punch onto glossy ₹80/kg badge + hero pouch!
+  { start: 9.80,  end: 12.30, move: 'crashZoom', fromPos: [0.35, 1.50, -1.18], toPos: [0.66, 1.52, -1.38], fromLook: [1.34, 1.52, -1.58], toLook: [1.32, 1.53, -1.58], fromFov: 38, toFov: 28 },
+  // 7 (12.30-13.80s): LOW_FLOOR_TRACK — Wheel-level tracking backwards ahead of rolling carts filling with pouches!
+  { start: 12.30, end: 13.80, move: 'lowAngleHero', fromPos: [0.02, 0.88, -0.35], toPos: [0.08, 0.96, 1.15], fromLook: [0.0, 0.88, -2.6], toLook: [0.0, 0.88, -1.4], fromFov: 44, toFov: 40 },
+  // 8 (13.80-15.15s): REACTION_CUT — Snap-zoom onto half-stripped supermarket shelf + Hero shocked lightbulb!
+  { start: 13.80, end: 15.15, move: 'snapZoom', fromPos: [-0.45, 1.44, 0.95], toPos: [-0.15, 1.42, 0.35], fromLook: [0.62, 1.35, -1.55], toLook: [0.42, 1.36, -1.50], fromFov: 42, toFov: 35 },
+  // 9 (15.15-16.80s): TOP_DOWN_FLATLAY — 90° overhead bench shot (₹3 pouches fan open + scoop pouring rice!)
+  { start: 15.15, end: 16.80, move: 'topDownFlatlay', fromPos: [-0.28, 2.32, 0.16], toPos: [0.16, 2.04, 0.12], fromLook: [-0.22, 0.86, 0.08], toLook: [0.16, 0.86, 0.02], fromFov: 40, toFov: 36, up: [0, 0, -1] },
+  // 10 (16.80-18.50s): MACRO_SEAL_STAMP — Tight 45° macro: golden zipper zips shut + DADAJI GOLD sticker stamps!
+  { start: 16.80, end: 18.50, move: 'crashZoom', fromPos: [0.36, 1.24, 1.12], toPos: [0.50, 1.16, 0.84], fromLook: [0.54, 1.14, 0.04], toLook: [0.54, 1.14, 0.04], fromFov: 38, toFov: 31 },
+  // 11 (18.50-21.00s): WIDE_CRANE_SWEEP — Golden-hour mandi courtyard crane-up: worker loads carton into tempo!
+  { start: 18.50, end: 21.00, move: 'craneUp', path: [[-1.95, 1.42, 3.25], [-0.45, 1.66, 2.95], [0.95, 1.92, 2.80]], fromLook: [-0.15, 1.10, -2.0], toLook: [0.65, 1.15, -2.6], fromFov: 44, toFov: 42 },
+  // 12 (21.00-23.35s): SPLIT_CONTRAST_WHIP — Fast left-to-right whip pan: dull ₹50 bori -> gleaming ₹80 pouch pyramid!
+  { start: 21.00, end: 23.35, move: 'whipPan', fromPos: [-0.52, 1.18, 1.18], toPos: [0.48, 1.16, 1.14], fromLook: [-0.46, 0.94, -0.30], toLook: [0.46, 0.96, -0.32], fromFov: 36, toFov: 35 },
+  // 13 (23.35-26.00s): HERO_TRIUMPH_PAYOFF — Low-angle crane-up as 3x coin towers shoot up + Hero & Dada ji cheer!
+  { start: 23.35, end: 26.00, move: 'lowAngleHero', path: [[0.18, 1.04, 1.72], [0.22, 1.32, 2.15], [0.26, 1.64, 2.65]], fromLook: [0.22, 1.06, -0.40], toLook: [0.10, 1.24, -0.95], fromFov: 40, toFov: 42 },
+], {
+  kicks: [
+    { time: 2.35,  dur: 0.25, strength: 0.35 }, // ₹50 scoop punch
+    { time: 10.35, dur: 0.32, strength: 0.55 }, // ₹80 price shock punch!
+    { time: 17.55, dur: 0.35, strength: 0.62 }, // DADAJI GOLD brand stamp thud!
+    { time: 23.60, dur: 0.30, strength: 0.40 }, // 3X profit tower pop!
+  ],
+  flashes: [6.60, 15.15, 18.50],
+});
+
+// ============================================================================
+// PER-FRAME RENDERER (13 SHOTS + REAL PHYSICAL ACTION)
+// ============================================================================
+window.renderFrame = function renderFrame(frameIdx) {
+  const t = frameIdx / FPS;
+  const active = sceneManager.applyAt(t);
+  director.applyAt(t, gradePass);
+
+  if (active.id === 'kirana') {
+    // Shot 1: Morning street scooter glides past left -> right
+    scooter.position.x = lerp(-5.5, 6.2, clamp01(t / 2.6));
+    scooter.position.y = Math.abs(Math.sin(t * 22)) * 0.012;
+
+    // Shot 2 (2.10-4.15s): Brass scoop dips into bori and pours white rice grains into brown paper bag!
+    const p2 = clamp01((t - 2.10) / 2.05);
+    const pourCycle = (p2 * 1.4) % 1.0;
+    const scoopX = lerp(0.24, 0.52, Math.sin(pourCycle * Math.PI));
+    const scoopY = 0.78 + Math.sin(pourCycle * Math.PI) * 0.24;
+    scoopGroup.position.set(scoopX, scoopY, -0.22);
+    scoopGroup.rotation.z = -0.35 - Math.sin(pourCycle * Math.PI) * 0.78;
+    const isPouring = t >= 2.15 && t <= 4.15 && pourCycle > 0.22 && pourCycle < 0.82;
+    kiranaGrains.forEach((g, i) => {
+      g.visible = isPouring;
+      if (isPouring) {
+        const phase = ((t * 2.8 + i * 0.11) % 1.0);
+        g.position.set(
+          scoopX + 0.05 + Math.sin(i * 3.1) * 0.028 * phase,
+          lerp(scoopY - 0.02, 0.34, phase * phase),
+          -0.20 + Math.cos(i * 2.3) * 0.022
+        );
+      }
+    });
+
+    // Shot 3 (4.15-6.60s): Brass taraju rocks heavily onto the 20kg weight!
+    const p3 = clamp01((t - 4.15) / 2.45);
+    tarajuBeam.rotation.z = 0.24 + Math.sin(p3 * 11.0) * 0.08 * Math.exp(-p3 * 2.5);
+
+    // Characters
+    heroKirana.group.position.set(-0.35, 0.14, -1.92);
+    heroKirana.update({
+      view: 'three_quarter', facing: 'right',
+      emotion: t > 4.1 ? 'sad' : 'neutral',
+      viseme: 'closed', gesture: t > 4.1 ? 'thinking' : 'idle', t,
+    });
+    heroKirana.faceCamera(camera);
+
+    const mx = -2.4 + t * 0.78;
+    passerMummy.group.position.set(mx, 0.12, 1.12);
+    const mMove = autoViewForMotion(0.78, 0, camera);
+    passerMummy.update({ view: mMove.view, facing: mMove.facing, walkSpeed: 1.05, emotion: 'neutral', t });
+    passerMummy.faceCamera(camera);
+
+    const dx = 3.6 - t * 0.82;
+    passerDost.group.position.set(dx, 0.12, 1.82);
+    const dMove = autoViewForMotion(-0.82, 0, camera);
+    passerDost.update({ view: dMove.view, facing: dMove.facing, walkSpeed: 1.15, emotion: 'happy', t });
+    passerDost.faceCamera(camera);
+
+  } else if (active.id === 'supermarket') {
+    const st = t - 6.60;
+    const isStripped = t >= 13.80;
+    (window.__removablePouches || []).forEach((p) => { p.visible = !isStripped; });
+
+    // Shot 5/6 specular rim glint sweeping across gleaming ₹80 pouches!
+    glintSpot.position.z = -1.60 + Math.sin(st * 2.4) * 0.85;
+    // Shot 6 badge subtle impact scale pop at t=10.35s
+    const pop6 = t >= 10.30 ? easeOutBack((t - 10.30) / 0.35) : 1.0;
+    badge80.scale.setScalar(0.92 + 0.14 * Math.min(1.12, pop6));
+
+    // Shot 7 (12.30-13.80s): Two rolling steel carts advancing +Z while ₹80 pouches drop into baskets!
+    const p7 = clamp01((t - 12.30) / 1.50);
+    const mz = t < 12.30 ? lerp(-4.2, -2.5, clamp01(st / 5.7)) : lerp(-2.2, 0.35, p7);
+    const pz = t < 12.30 ? lerp(-5.8, -3.6, clamp01(st / 5.7)) : lerp(-3.1, -0.65, p7);
+
+    shopperMummy.group.position.set(-0.56, 0, mz - 0.72);
+    cartMummy.position.set(-0.56, 0, mz);
+    cartMummy.rotation.y = 0;
+    shopperMummy.update({ view: 'front', facing: 'right', walkSpeed: 1.15, gesture: 'push', emotion: 'happy', t });
+    shopperMummy.faceCamera(camera);
+
+    shopperPapa.group.position.set(0.56, 0, pz - 0.72);
+    cartPapa.position.set(0.56, 0, pz);
+    cartPapa.rotation.y = 0;
+    shopperPapa.update({ view: 'front', facing: 'left', walkSpeed: 1.10, gesture: 'push', emotion: 'happy', t });
+    shopperPapa.faceCamera(camera);
+
+    // Dropping glossy pouches into the rolling carts during Shot 7!
+    droppingPouches.forEach((dp, i) => {
+      const show = t >= 12.30 && t < 13.80;
+      dp.visible = show;
+      if (show) {
+        const dpPhase = clamp01((p7 * 2.2 - i * 0.28) % 1.0);
+        const targetCart = i % 2 === 0 ? cartMummy : cartPapa;
+        dp.position.set(
+          lerp(1.25, targetCart.position.x + (i < 2 ? -0.06 : 0.06), dpPhase),
+          0.62 + Math.sin(dpPhase * Math.PI) * 0.65,
+          targetCart.position.z + 0.08
+        );
+        dp.rotation.y = dpPhase * 1.4;
+      }
+    });
+
+    // Hero in supermarket (Shot 8: shocked lightbulb moment beside half-empty shelf!)
+    heroSuper.group.position.set(isStripped ? -0.18 : -0.82, 0, isStripped ? -1.45 : -2.6);
+    heroSuper.update({
+      view: 'three_quarter', facing: 'right',
+      emotion: isStripped ? 'shocked' : 'thinking',
+      gesture: isStripped ? 'point' : 'thinking',
+      t,
+    });
+    heroSuper.faceCamera(camera);
+
+    ideaSpark.visible = isStripped;
+    if (isStripped) {
+      const sp = easeOutBack((t - 14.05) / 0.35);
+      ideaSpark.position.set(-0.18, 1.92 + Math.sin(t * 14) * 0.03, -1.45);
+      ideaSpark.scale.setScalar(Math.max(0.01, sp));
+      ideaSpark.rotation.y = t * 5.0;
+    }
+
+  } else if (active.id === 'packaging') {
+    // Shot 9 (15.15-16.80s): Overhead 90° bench — flat ₹3 pouches fan open + scoop pours rice!
+    const p9 = clamp01((t - 15.15) / 1.65);
+    const fanU = easeOutExpo(p9 * 1.5);
+    flatPouches.forEach((fp, i) => {
+      fp.position.x = -0.68 + i * (0.045 + 0.045 * fanU);
+      fp.rotation.y = -0.42 + i * (0.12 + 0.08 * fanU);
+    });
+    const pour9 = clamp01((p9 - 0.15) / 0.80);
+    packScoop.position.set(lerp(0.05, 0.36, pour9), 1.24 + Math.sin(pour9 * Math.PI) * 0.08, lerp(-0.22, 0.04, pour9));
+    packScoop.rotation.z = -0.25 - pour9 * 0.85;
+    packGrains.forEach((g, i) => {
+      const show = t < 16.80 && p9 > 0.25;
+      g.visible = show;
+      if (show) {
+        const ph = (t * 3.2 + i * 0.13) % 1.0;
+        g.position.set(
+          packScoop.position.x + 0.08 + Math.sin(i * 4.1) * 0.025 * ph,
+          lerp(1.20, 0.94, ph * ph),
+          packScoop.position.z + Math.cos(i * 2.7) * 0.025
+        );
+      }
+    });
+
+    // Shot 10 (16.80-18.50s): Golden zipper zips shut left-to-right + DADAJI GOLD brand sticker stamps!
+    const p10 = clamp01((t - 16.80) / 1.70);
+    const zipU = easeOutExpo(clamp01(p10 / 0.42));
+    zipSlider.position.x = lerp(0.38, 0.70, zipU);
+    const stampPhase = clamp01((t - 17.32) / 0.24);
+    brandStamp.visible = t >= 17.30;
+    if (brandStamp.visible) {
+      const sU = easeOutExpo(stampPhase);
+      brandStamp.position.set(0.54, 1.12, lerp(0.52, 0.118, sU));
+      brandStamp.scale.setScalar(lerp(1.38, 1.0, sU));
+    }
+
+  } else {
+    // MANDI SCENE (18.50-25.43s)
+    const mt = t - 18.50;
+
+    // Shot 11 (18.50-21.00s): Worker carries sealed branded carton across courtyard -> loads into mini tempo!
+    const loadU = clamp01(mt / 2.45);
+    const wx = lerp(-1.85, 1.45, loadU);
+    const wz = lerp(-2.95, -3.55, loadU);
+    workerMandi.group.position.set(wx, 0, wz);
+    const wMove = autoViewForMotion(3.3, -0.6, camera);
+    workerMandi.update({ view: wMove.view, facing: wMove.facing, walkSpeed: 1.25, gesture: 'hold', emotion: 'happy', t });
+    workerMandi.faceCamera(camera);
+    carriedCarton.position.set(wx + 0.34, 0.96 + Math.abs(Math.sin(t * 9)) * 0.03, wz + 0.18);
+    carriedCarton.rotation.y = -0.25;
+
+    // Shot 13 (23.35-25.43s): 3x Golden Coin Profit Towers shoot up smoothly + 3X MUNAFA badge!
+    const isPayoff = t >= 23.35;
+    coinTower1.visible = coinTower2.visible = coinTower3.visible = isPayoff;
+    badge3x.visible = t >= 23.95;
+    if (isPayoff) {
+      const c1 = easeOutBack((t - 23.38) / 0.36);
+      const c2 = easeOutBack((t - 23.62) / 0.38);
+      const c3 = easeOutBack((t - 23.86) / 0.42);
+      coinTower1.scale.set(1, Math.max(0.02, c1), 1);
+      coinTower2.scale.set(1, Math.max(0.02, c2), 1);
+      coinTower3.scale.set(1, Math.max(0.02, c3), 1);
+      if (badge3x.visible) {
+        const bU = easeOutBack((t - 23.95) / 0.35);
+        badge3x.scale.setScalar(Math.max(0.01, bU));
+        badge3x.position.y = 1.38 + Math.sin(t * 6.0) * 0.02;
+      }
+    }
+
+    // Hero & Dada ji celebrating in golden sunset!
+    heroMandi.group.position.set(-0.52, 0, -1.55);
+    heroMandi.update({ view: 'three_quarter', facing: 'right', emotion: 'happy', gesture: isPayoff ? 'celebrate' : 'explain', t });
+    heroMandi.faceCamera(camera);
+
+    dadaMandi.group.position.set(0.52, 0, -1.55);
+    dadaMandi.update({ view: 'three_quarter', facing: 'left', emotion: 'happy', gesture: isPayoff ? 'celebrate' : 'explain', t });
+    dadaMandi.faceCamera(camera);
+  }
+
+  composer.render();
+};
+
+const SHOT_TIMES = {
+  s02_rice_scoop_pour:    3.10,
+  s03_scale_20kg_dutch:   5.35,
+  s05_glossy_pouch_orbit: 9.05,
+  s07_carts_filling_low:  13.05,
+  s08_empty_shelf_shock:  14.55,
+  s09_topdown_3rs_pack:   16.05,
+  s10_zip_brand_stamp:    17.85,
+  s13_3x_profit_payoff:   24.55,
+};
+
+window.renderShot = function renderShot(name) {
+  const sec = SHOT_TIMES[name] ?? 0.5;
+  window.renderFrame(Math.round(sec * FPS));
+};
+
+window.__READY__ = true;
