@@ -1,0 +1,700 @@
+    drawEllipse(ctx, 283, 248, 36, 8.5, pal.hairHi, 0, null, -4);
+  } else if (hairStyle === 'behen') {
+    // Clean simple side-parted bob bangs (ZERO bindi/teeka!)
+    const d = 'M220,306 C216,252 246,224 283,224 C320,224 350,252 346,304 C335,282 316,272 292,266 C266,276 242,286 220,306 Z';
+    drawPath(ctx, d, pal.hair, 4.4, pal.ink);
+    drawEllipse(ctx, 284, 248, 36, 9, pal.hairHi, 0, null, -6);
+  } else if (hairStyle === 'lean_short') {
+    // Crisp short tousled hair for Chaiwala / Dost
+    const d = 'M218,304 C214,252 246,223 285,223 C326,223 351,252 347,294 L344,302 C332,282 314,274 294,278 L299,265 C280,276 258,279 238,274 C228,282 222,292 218,304 Z';
+    drawPath(ctx, d, pal.hair, 4.4, pal.ink);
+    drawEllipse(ctx, 283, 248, 38, 9, pal.hairHi, 0, null, -7);
+  } else if (hairStyle === 'kid_neat') {
+    // Simple cute rounded kid hair with one gentle front swoosh (NO twin horn spikes!)
+    const d = 'M214,308 C210,256 244,228 283,228 C322,228 356,256 352,302 L348,308 C334,286 314,278 290,282 L296,270 C274,280 250,282 232,280 C223,288 218,298 214,308 Z';
+    drawPath(ctx, d, pal.hair, 4.5, pal.ink);
+    drawEllipse(ctx, 283, 254, 38, 9.5, pal.hairHi, 0, null, -6);
+  } else {
+    // Exact locked brick2.py Hero v18.5 hair!
+    const hairD = turn
+      ? 'M215,308C212,258 254,228 298,228C342,228 360,258 352,300L349,306C335,287 322,281 303,285L310,270C289,281 264,285 243,279C231,286 222,296 215,308Z'
+      : 'M215,308C210,258 245,228 291,228C337,228 357,258 351,290L349,306C335,287 320,281 301,285L308,270C287,281 264,285 243,279C231,286 222,296 215,308Z';
+    drawPath(ctx, hairD, pal.hair, 4.5, pal.ink);
+    drawEllipse(ctx, 287, 256, 42, 11, pal.hairHi, 0, null, -8);
+  }
+}
+
+function drawSideHair(ctx, rawHair, pal) {
+  const hairStyle = normHair(rawHair);
+  if (hairStyle === 'seth') {
+    drawPath(ctx, 'M206,304 C206,252 246,226 306,228 Q336,240 336,264 Q298,272 266,282 L266,314 L260,338 L244,360 Q209,350 206,304 Z', pal.hair, 4.5, pal.ink);
+    drawEllipse(ctx, 270, 248, 36, 9, pal.hairHi, 0, null, -7);
+    drawPath(ctx, 'M260,298 L254,322', null, 3.4, pal.silver || '#b7b3c4');
+  } else if (hairStyle === 'papa') {
+    drawPath(ctx, 'M207,304 C206,250 248,224 312,228 Q344,244 342,272 Q302,282 266,288 L266,314 L260,338 L244,358 Q210,350 207,304 Z', pal.hair, 4.5, pal.ink);
+    drawEllipse(ctx, 272, 248, 38, 9.5, pal.hairHi, 0, null, -7);
+  } else if (hairStyle === 'mummy') {
+    // Low bun at back of head in side view!
+    drawEllipse(ctx, 206, 344, 20, 18, pal.hair, 4.2, pal.ink);
+    drawPath(ctx, 'M212,304 C210,252 248,226 312,232 Q342,248 338,272 Q302,282 266,288 L262,324 L250,356 Q216,352 212,304 Z', pal.hair, 4.4, pal.ink);
+    drawEllipse(ctx, 274, 250, 34, 9, pal.hairHi, 0, null, -7);
+  } else if (hairStyle === 'behen') {
+    // Simple clean chin-length bob in side view (NO big black tent!)
+    drawPath(ctx, 'M212,304 C210,252 248,226 312,232 Q342,248 338,274 Q302,284 266,290 L262,334 L252,374 Q216,374 210,340 Z', pal.hair, 4.4, pal.ink);
+    drawEllipse(ctx, 274, 250, 36, 9, pal.hairHi, 0, null, -7);
+  } else {
+    drawPath(ctx, 'M209,305C208,255 250,228 318,233Q355,252 349,280Q310,292 266,294L268,314L262,336L246,358Q212,350 209,305Z', pal.hair, 4.5, pal.ink);
+    drawEllipse(ctx, 276, 255, 42, 11, pal.hairHi, 0, null, -8);
+  }
+}
+
+// ===== DISTINCT MUSTACHE STYLES =====
+function drawMustache(ctx, style, pal, isSide = false) {
+  if (!style) return;
+  if (isSide) {
+    if (style === 'uncle_thick') {
+      drawPath(ctx, 'M314,335 Q334,330 347,338 Q338,346 317,342 Z', pal.hair, 2.8, pal.ink);
+    } else if (style === 'papa_neat') {
+      drawPath(ctx, 'M316,335 Q332,332 342,338 Q334,344 318,341 Z', pal.hair, 2.4, pal.ink);
+    } else {
+      // thin_trim (Chaiwala)
+      drawPath(ctx, 'M318,336 Q330,335 337,339 Q329,342 318,340 Z', pal.hair, 2.0, pal.ink);
+    }
+    return;
+  }
+  if (style === 'uncle_thick') {
+    // Exact locked Seth ji v1.0 thick sculpted uncle mustache
+    drawPath(
+      ctx,
+      'M283,332 C266,329 250,335 245,346 C257,349 272,344 283,341 C294,344 309,349 321,346 C316,335 300,329 283,332 Z',
+      pal.hair,
+      3.0,
+      pal.ink
+    );
+    drawPath(ctx, 'M260,337 Q271,334 279,336 M287,336 Q295,334 306,337', null, 1.8, pal.hairHi);
+  } else if (style === 'papa_neat') {
+    // Trimmed classic dad mustache
+    drawPath(
+      ctx,
+      'M283,333 C271,331 258,335 255,342 C266,344 276,341 283,339 C290,341 300,344 311,342 C308,335 295,331 283,333 Z',
+      pal.hair,
+      2.5,
+      pal.ink
+    );
+  } else {
+    // thin_trim — subtle slim mustache (totally different from Seth ji!)
+    drawPath(ctx, 'M264,339 Q274,334 283,336 Q292,334 302,339', null, 4.2, pal.hair);
+  }
+}
+
+function drawGlasses(ctx, turn, pal, isSide = false, eyeX = [260, 303], eyeY = 310) {
+  const rim = pal.gold || '#dca63c';
+  if (isSide) {
+    drawEllipse(ctx, 318, eyeY, 12, 13.5, 'rgba(255,255,255,0.14)', 3.0, rim);
+    drawPath(ctx, `M306,${eyeY} L270,${eyeY + 4}`, null, 2.8, rim);
+    return;
+  }
+  const rxR = turn ? 13.5 : 15;
+  drawEllipse(ctx, eyeX[0], eyeY, 15, 14.5, 'rgba(255,255,255,0.14)', 3.0, rim);
+  drawEllipse(ctx, eyeX[1], eyeY, rxR, 14.5, 'rgba(255,255,255,0.14)', 3.0, rim);
+  drawPath(ctx, `M${eyeX[0] + 15},${eyeY - 1} Q${(eyeX[0] + eyeX[1]) / 2},${eyeY - 4} ${eyeX[1] - rxR},${eyeY - 1}`, null, 2.8, rim);
+}
+
+// ===== UNIVERSAL HEAD RENDERER (ALL FACE SHAPES + 8 VISEMES + AUTO-BLINK) =====
+export function drawHeroHead(ctx, opts = {}) {
+  const {
+    mood = 'happy',
+    ears = 2,
+    turn = false,
+    headTurn = null,
+    blink = 0,
+    lookX = 0,
+    lookY = 0,
+    viseme = null,
+    mouthOpen = 0,
+    browBounce = 0,
+    closeUp = false,
+    fx = null,
+    t = 0,
+    pal = HERO_PAL,
+    hairStyle = 'hero',
+    faceShape = 'round',
+    mustache = null,
+    glasses = false,
+    eyelashes = false,
+  } = opts;
+
+  const shiftX = headTurn !== null ? headTurn * 11 : (turn ? 11 : 0);
+  const shape = getFaceShapePath(faceShape);
+  const eyeX = shape ? shape.eyeX : [260, 303];
+  const eyeY = shape ? shape.eyeY : 310;
+
+  // Ears
+  if (shape) {
+    drawEllipse(ctx, ...shape.earL, pal.shade, 4, pal.ink);
+    if (ears === 2) drawEllipse(ctx, ...shape.earR, pal.skin, 4, pal.ink);
+  } else {
+    drawEllipse(ctx, 216, 317, 10, 15, pal.shade, 4, pal.ink);
+    if (ears === 2) drawEllipse(ctx, 350, 317, 10, 15, pal.skin, 4, pal.ink);
+  }
+
+  // Face Base (exact shape per archetype!)
+  if (shape) {
+    ctx.save();
+    const hp = getPath(shape.d);
+    ctx.fillStyle = pal.skin;
+    ctx.fill(hp);
+    ctx.clip(hp);
+    drawPath(ctx, shape.shade, pal.shade, 0);
+    drawPath(ctx, shape.rim, null, 3.2, 'rgba(255, 240, 222, 0.42)');
+    ctx.restore();
+    drawPath(ctx, shape.d, null, 4.5, pal.ink);
+  } else {
+    ctx.save();
+    ctx.beginPath();
+    ctx.arc(283, 310, 68, 0, Math.PI * 2);
+    ctx.fillStyle = pal.skin;
+    ctx.fill();
+    ctx.clip();
+    drawPath(ctx, 'M200,230H270C274,300 268,355 252,390H200Z', pal.shade, 0);
+    ctx.strokeStyle = 'rgba(255, 240, 222, 0.42)';
+    ctx.lineWidth = 3.2;
+    ctx.beginPath();
+    ctx.arc(283, 310, 65.5, -0.55, 0.72);
+    ctx.stroke();
+    ctx.restore();
+    ctx.beginPath();
+    ctx.arc(283, 310, 68, 0, Math.PI * 2);
+    ctx.strokeStyle = pal.ink;
+    ctx.lineWidth = 4.5;
+    ctx.stroke();
+  }
+
+  // Front Hair
+  drawFrontHair(ctx, hairStyle, turn, pal);
+
+  // Face features shifted by headTurn
+  ctx.save();
+  if (shiftX) ctx.translate(shiftX, 0);
+
+  // Eyes (smooth auto-blink + eye darts + 3/4 far-eye foreshortening)
+  for (const x of eyeX) {
+    const isFar3Q = (turn || (headTurn !== null && headTurn > 0.35)) && x === eyeX[1];
+    const eyeRx = isFar3Q ? 7.7 : (faceShape === 'broad_jaw' ? 8.8 : 9);
+    const pupilRx = isFar3Q ? 4.2 : 4.9;
+    const big = mood === 'shocked' ? 12.8 : (mood === 'angry' ? 8.8 : (faceShape === 'broad_jaw' ? 10 : 11));
+    if (blink > 0.78) {
+      drawPath(ctx, `M${x - eyeRx},${eyeY + 1} Q${x},${eyeY + 5} ${x + eyeRx},${eyeY + 1}`, null, 3.4, pal.ink);
+    } else {
+      const openRy = Math.max(2.2, big * (1 - blink * 0.82));
+      drawEllipse(ctx, x, eyeY, eyeRx, openRy, '#ffffff', 2.5, pal.ink);
+      if (mood === 'sad') drawEllipse(ctx, x, eyeY + 6, eyeRx * 0.66, 5, '#9fd0f5', 0);
+      const px = x + (turn ? 2.1 : 0) + lookX;
+      const py = (mood === 'thinking' ? eyeY - 3 : eyeY + 1) + lookY;
+      const pRy = Math.min(openRy - 1.2, mood !== 'angry' ? 6.6 : 5.2);
+      drawEllipse(ctx, px, py, pupilRx, Math.max(1.5, pRy), pal.ink, 0);
+      drawEllipse(ctx, px + 1.8, py - 2.8, 1.85, 1.85, '#ffffff', 0);
+      if (closeUp) drawEllipse(ctx, px - 1.5, py + 2.1, 1.05, 1.05, '#ffffff', 0);
+      if (eyelashes) {
+        const dir = x === eyeX[0] ? -1 : 1;
+        drawPath(ctx, `M${x + dir * (eyeRx - 1)},${eyeY - 7} L${x + dir * (eyeRx + 4)},${eyeY - 10}`, null, 2.3, pal.ink);
+      }
+    }
+  }
+
+  // Eyebrows (thicker for broad_jaw mature characters, softer for female)
+  ctx.save();
+  if (browBounce) ctx.translate(0, browBounce);
+  const bY = eyeY - 18;
+  const bW = faceShape === 'broad_jaw' ? 5.3 : (eyelashes ? 3.4 : 4.5);
+  const bCol = faceShape === 'broad_jaw' ? pal.hair : pal.ink;
+  const [lx, rx] = eyeX;
+  const brows = {
+    happy:    [`M${lx - 11},${bY + 1} Q${lx},${bY - 5} ${lx + 11},${bY}`, `M${rx - 11},${bY} Q${rx},${bY - 5} ${rx + 11},${bY + 1}`],
+    thinking: [`M${lx - 11},${bY} L${lx + 11},${bY + 1}`, `M${rx - 11},${bY - 3} Q${rx},${bY - 13} ${rx + 11},${bY - 4}`],
+    shocked:  [`M${lx - 11},${bY - 6} Q${lx},${bY - 16} ${lx + 11},${bY - 8}`, `M${rx - 11},${bY - 8} Q${rx},${bY - 16} ${rx + 11},${bY - 6}`],
+    angry:    [`M${lx - 12},${bY - 5} L${lx + 11},${bY + 6}`, `M${rx - 11},${bY + 6} L${rx + 12},${bY - 5}`],
+    sad:      [`M${lx - 11},${bY + 4} L${lx + 11},${bY - 6}`, `M${rx - 11},${bY - 6} L${rx + 11},${bY + 4}`],
+  }[mood] || [`M${lx - 11},${bY + 1} Q${lx},${bY - 5} ${lx + 11},${bY}`, `M${rx - 11},${bY} Q${rx},${bY - 5} ${rx + 11},${bY + 1}`];
+  for (const b of brows) drawPath(ctx, b, null, bW, bCol);
+  ctx.restore();
+
+  // Glasses
+  if (glasses) drawGlasses(ctx, turn, pal, false, eyeX, eyeY);
+
+  // Nose + Warm Cheeks
+  if (faceShape === 'broad_jaw') {
+    drawPath(ctx, 'M280,313 Q293,322 281,327', null, 3.0, pal.ink);
+  } else {
+    drawPath(ctx, 'M284,318 Q289,327 283,329', null, 2.8, pal.ink);
+  }
+  const cheekL = faceShape === 'broad_jaw' ? 243 : 248;
+  const cheekR = faceShape === 'broad_jaw' ? 321 : 316;
+  for (const x of [cheekL, cheekR]) {
+    drawEllipse(ctx, x, 329, closeUp ? 11.2 : 10, closeUp ? 6.0 : 5.4, pal.cheek, 0, null, 0, 0.43);
+  }
+
+  // Lip-Sync Visemes OR Emotion-Aware Silent Mouth (shifted +3px lower when heavy uncle mustache is present)
+  const mOff = mustache === 'uncle_thick' ? 3 : 0;
+  const normMood = mood === 'smile' ? 'happy' : (mood === 'calm' ? 'neutral' : mood);
+  const rawVis = viseme && viseme !== 'closed' ? viseme : (mouthOpen > 0.15 ? (mouthOpen > 0.65 ? 'A' : (mouthOpen > 0.35 ? 'E' : 'O')) : null);
+  ctx.save();
+  if (mOff) ctx.translate(0, mOff);
+  if (rawVis) {
+    if (rawVis === 'M' || rawVis === 'B' || rawVis === 'P') {
+      drawPath(ctx, 'M269,347 Q283,349 297,347', null, 3.4, pal.ink);
+    } else if (rawVis === 'A') {
+      drawPath(ctx, 'M266,340 Q283,343 300,340 C298,365 268,365 266,340 Z', pal.mouthDark, 3.4, pal.ink);
+      drawPath(ctx, 'M269,342 Q283,344 297,342 L296,346 H270 Z', '#ffffff', 0);
+      drawEllipse(ctx, 283, 357, 8, 3.2, pal.tongue, 0);
+    } else if (rawVis === 'E' || rawVis === 'L') {
+      drawPath(ctx, 'M265,342 Q283,345 301,342 C299,356 267,356 265,342 Z', pal.mouthDark, 3.4, pal.ink);
+      drawPath(ctx, 'M268,344 H298 V348 H268 Z', '#ffffff', 0);
+    } else if (rawVis === 'O') {
+      drawEllipse(ctx, 283, 348, 9.5, 11.5, pal.mouthDark, 3.4, pal.ink);
+      drawEllipse(ctx, 283, 356, 5.5, 2.8, pal.tongue, 0);
+    } else if (rawVis === 'U') {
+      drawEllipse(ctx, 283, 348, 6.5, 8, pal.mouthDark, 3.4, pal.ink);
+    } else if (rawVis === 'FV' || rawVis === 'F') {
+      drawPath(ctx, 'M268,344 Q283,346 298,344 Q295,351 283,351 Q271,351 268,344 Z', '#ffffff', 3, pal.ink);
+    } else if (rawVis === 'grin') {
+      drawRect(ctx, 265, 339, 36, 12, 5.5, '#ffffff', pal.ink, 3.2);
+      drawPath(ctx, 'M268,345 H298', null, 1.8, pal.ink);
+    } else {
+      drawPath(ctx, 'M268,345 Q283,353 298,345', null, 3.4, pal.ink);
+    }
+  } else {
+    // Silent mouth strictly respects emotion/mood (never forces smile on sad/angry/neutral!)
+    if (normMood === 'happy') {
+      drawPath(ctx, 'M267,344 Q283,354 299,344', null, 3.4, pal.ink);
+    } else if (normMood === 'neutral') {
+      drawPath(ctx, 'M270,347 Q283,349 296,347', null, 3.3, pal.ink);
+    } else if (normMood === 'thinking') {
+      drawPath(ctx, 'M272,348 Q282,344 292,348', null, 3.5, pal.ink);
+    } else if (normMood === 'shocked') {
+      drawEllipse(ctx, 283, 347, 10, 12.5, pal.mouthDark, 3.5, pal.ink);
+    } else if (normMood === 'angry') {
+      if (viseme === 'closed') {
+        drawPath(ctx, 'M268,351 Q283,343 298,351', null, 3.6, pal.ink);
+      } else {
+        drawRect(ctx, 266, 339, 34, 11, 5, '#ffffff', pal.ink, 3.5);
+        drawPath(ctx, 'M269,344.5H297', null, 2, pal.ink);
+      }
+    } else {
+      // sad / worried
+      drawPath(ctx, 'M270,352 Q283,341 296,352', null, 3.5, pal.ink);
+    }
+  }
+  ctx.restore();
+
+  // Mustache
+  if (mustache) drawMustache(ctx, mustache, pal, false);
+
+  ctx.restore();
+  drawComicFX(ctx, fx, t);
+}
+
+// ===== BODY TYPE METRICS (TRUE SILHOUETTE DIVERSITY) =====
+function getBodyMetrics(bodyType) {
+  switch (bodyType) {
+    case 'heavy': // Seth ji v1.0 locked round-belly uncle silhouette!
+      return { armLStart: 228, armLElb: 204, armLHand: 214, armRStart: 338, armRElb: 362, armRHand: 352, armOuter: 28, armInner: 20, handScale: 1.08, legWide: true };
+    case 'stocky': // Papa / Boss — broader shoulders & sturdy build
+      return { armLStart: 230, armLElb: 212, armLHand: 218, armRStart: 336, armRElb: 354, armRHand: 348, armOuter: 27, armInner: 19, handScale: 1.04, legWide: true };
+    case 'slim': // Patla / Chaiwala / Dost — slender shoulders & narrow torso
+      return { armLStart: 244, armLElb: 229, armLHand: 234, armRStart: 322, armRElb: 337, armRHand: 332, armOuter: 22, armInner: 14.5, handScale: 0.94, legWide: false };
+    case 'petite': // Mummy / Behen — graceful tapered shoulders
+      return { armLStart: 244, armLElb: 228, armLHand: 233, armRStart: 322, armRElb: 338, armRHand: 333, armOuter: 22, armInner: 14.5, handScale: 0.92, legWide: false };
+    case 'kid': // Chotu
+      return { armLStart: 242, armLElb: 225, armLHand: 230, armRStart: 324, armRElb: 341, armRHand: 336, armOuter: 23, armInner: 15.5, handScale: 0.95, legWide: false };
+    default: // 'average' — exact locked Hero v18.5
+      return { armLStart: 238, armLElb: 221, armLHand: 226, armRStart: 328, armRElb: 345, armRHand: 340, armOuter: 25, armInner: 17, handScale: 1.0, legWide: false };
+  }
+}
+
+// ===== LEGS (HEAVY PAJAMA, SAREE PLEATS, SHORTS, OR STANDARD PANTS) =====
+function drawFrontLegs(ctx, pal = HERO_PAL, weightShift = 0, { shorts = false, outfit = 'hoodie', legWide = false, in3D = false, walkU = null } = {}) {
+  if (!in3D) drawEllipse(ctx, 283, 704, legWide ? 56 : 47, legWide ? 8 : 7, '#dedde0', 0);
+  ctx.save();
+  const isWalking = walkU !== null;
+  if (!isWalking) {
+    // EXACT LOCKED IDLE SILHOUETTE (zero changes when standing!)
+    ctx.translate(weightShift * 2, 0);
+    if (outfit === 'saree') {
+      drawPath(ctx, 'M243,530 H323 L332,688 Q283,696 234,688 Z', pal.pantLit, 4.2, pal.ink);
+      drawPath(ctx, 'M243,530 H266 L260,691 Q246,691 234,688 Z', pal.pant, 0);
+      drawPath(ctx, 'M274,536 L270,692 M286,536 L284,693 M298,536 L299,692', null, 2.2, pal.pantStripe);
+      drawPath(ctx, 'M235,676 Q283,684 331,676', null, 5, pal.gold);
+      drawPath(ctx, 'M248,688 H270 Q274,700 268,702 H242 Q240,695 248,688 Z', pal.shoe, 3.2, pal.ink);
+      drawPath(ctx, 'M296,688 H318 Q326,695 324,702 H298 Q292,700 296,688 Z', pal.shoe, 3.2, pal.ink);
+      ctx.restore();
+      return;
+    }
+    if (shorts) {
+      drawPath(ctx, 'M249,530H272L267,688H249Z', pal.shade, 4, pal.ink);
+      drawPath(ctx, 'M294,530H317V688H300Z', pal.skin, 4, pal.ink);
+      drawPath(ctx, 'M247,530H274L272,604H247Z', pal.pant, 4, pal.ink);
+      drawPath(ctx, 'M292,530H319V604H294Z', pal.pantLit, 4, pal.ink);
+    } else if (legWide) {
+      drawPath(ctx, 'M240,540 H272 L267,688 H245 Z', pal.pant, 4, pal.ink);
+      drawPath(ctx, 'M243,548 H250 V684 H246 Z', pal.pantStripe, 0);
+      drawPath(ctx, 'M294,540 H326 L321,688 H299 Z', pal.pantLit, 4, pal.ink);
+    } else {
+      drawPath(ctx, 'M249,530H272L267,688H249Z', pal.pant, 4, pal.ink);
+      drawPath(ctx, 'M251,540H257V684H251Z', pal.pantStripe, 0);
+      drawPath(ctx, 'M294,530H317V688H300Z', pal.pantLit, 4, pal.ink);
+      drawPath(ctx, 'M309,540H315V684H311Z', pal.pant, 0);
+    }
+    if (legWide) {
+      drawPath(ctx, 'M240,687 H267 Q273,700 268,702 H232 Q230,695 240,687 Z', pal.shoe, 3.5, pal.ink);
+      drawPath(ctx, 'M299,687 H326 Q336,695 334,702 H298 Q293,700 299,687 Z', pal.shoe, 3.5, pal.ink);
+      drawEllipse(ctx, 249, 693, 7.5, 2.5, pal.shoeHi, 0);
+      drawEllipse(ctx, 317, 693, 7.5, 2.5, pal.shoeHi, 0);
+      drawPath(ctx, 'M233,698 H268 M298,698 H333', null, 2, pal.soleLine);
+    } else {
+      drawPath(ctx, 'M245,687H267Q273,700 268,702H237Q235,695 245,687Z', pal.shoe, 3.5, pal.ink);
+      drawPath(ctx, 'M299,687H321Q331,695 329,702H298Q293,700 299,687Z', pal.shoe, 3.5, pal.ink);
+      drawEllipse(ctx, 252, 693, 7, 2.5, pal.shoeHi, 0);
+      drawEllipse(ctx, 314, 693, 7, 2.5, pal.shoeHi, 0);
+      drawPath(ctx, 'M238,697.5H268M298,697.5H328', null, 2, pal.soleLine);
+    }
+    ctx.restore();
+    return;
+  }
+
+  // ===== TRUE 2D ANIMATOR FRONT WALK KINEMATICS (Richard Williams Front View) =====
+  // u=0.0: L heel-strike forward (+1), R push-off back (-1).
+  // u=0.25: L planted flat, R swings forward (bent knee forward, shin tucked behind, toe-down!).
+  const phase = walkU * Math.PI * 2;
+  const zL = Math.cos(phase);
+  const zR = -zL;
+  const swingR = Math.max(0, Math.sin(phase));
+  const swingL = Math.max(0, -Math.sin(phase));
+  const swayX = -Math.sin(phase) * 5.2;
+  ctx.translate(swayX, 0);
+
+  if (outfit === 'saree') {
+    const hemSway = Math.sin(phase) * 9;
+    const flare = 6 + Math.abs(zL) * 7;
+    const drawSareeShoe = (isL, z, swing) => {
+      const sc = 1.0 + z * 0.16;
+      const perspY = z * 5.5 - swing * 14;
+      const cx = isL ? 256 : 310;
+      const cy = 695 + perspY;
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.scale(sc, sc * (1 + swing * 0.15));
+      const shoeCol = z < -0.15 ? pal.shoeDark : pal.shoe;
+      if (isL) {
+        drawPath(ctx, 'M-11,-7 H12 Q16,5 10,8 H-15 Q-17,1 -11,-7 Z', shoeCol, 3.2 / sc, pal.ink);
+        drawEllipse(ctx, -2, -1, 5.5, 2.0, pal.shoeHi, 0);
+      } else {
+        drawPath(ctx, 'M-12,-7 H11 Q17,1 15,8 H-10 Q-16,5 -12,-7 Z', shoeCol, 3.2 / sc, pal.ink);
+        drawEllipse(ctx, 2, -1, 5.5, 2.0, pal.shoeHi, 0);
+      }
+      ctx.restore();
+    };
+    if (zL >= zR) drawSareeShoe(false, zR, swingR);
+    else drawSareeShoe(true, zL, swingL);
+
+    const lx = 234 - flare + hemSway;
+    const rx = 332 + flare + hemSway;
+    const hemY = 686;
+    drawPath(ctx, `M243,530 H323 C${328 + flare * 0.4},606 ${rx + 2},652 ${rx},${hemY} Q${283 + hemSway * 0.5},${hemY + 10} ${lx},${hemY} C${lx - 2},652 ${238 - flare * 0.4},606 243,530 Z`, pal.pantLit, 4.2, pal.ink);
+    drawPath(ctx, `M243,530 H266 L${260 + hemSway * 0.6},${hemY + 4} Q${247 + hemSway * 0.7},${hemY + 4} ${lx},${hemY} Z`, pal.pant, 0);
+    const kneeX = zL > 0 ? 260 : 306;
+    drawPath(ctx, `M${kneeX - 8},596 Q${kneeX},612 ${kneeX + 8},598`, null, 2.2, pal.pantStripe);
+    drawPath(ctx, `M274,536 L${270 + hemSway * 0.5},${hemY + 5} M286,536 L${284 + hemSway * 0.5},${hemY + 6} M298,536 L${299 + hemSway * 0.5},${hemY + 5}`, null, 2.2, pal.pantStripe);
+    drawPath(ctx, `M${lx + 2},${hemY - 11} Q${283 + hemSway * 0.5},${hemY - 2} ${rx - 2},${hemY - 11}`, null, 5, pal.gold);
+
+    if (zL >= zR) drawSareeShoe(true, zL, swingL);
+    else drawSareeShoe(false, zR, swingR);
+    ctx.restore();
+    return;
+  }
+
+  const drawSingleFrontLeg = (side, z, swing) => {
+    const isL = side === 'L';
+    // Real perspective depth scaling: forward leg grows to ~1.16x, trailing leg shrinks to ~0.85x
+    const sc = 1.0 + z * 0.15;
+    // Heel-strike contact at z > 0.65 (toe lifts slightly up!), passing swing at swing > 0.2 (knee bends forward, foot tucks up & points down!)
+    const heelStrike = Math.max(0, (z - 0.55) / 0.45) * (1 - swing);
+    const pushOff = Math.max(0, (-z - 0.35) / 0.65);
+
+    const hipX = isL ? 260 : 306;
+    const hipY = 532;
+    // During passing swing, knee drives FORWARD toward camera (slightly wider + higher),
+    // while shin tucks BEHIND & UP under the knee!
+    const kneeX = hipX + (isL ? -1 : 1) * (swing * 4.5 + Math.max(0, z) * 2.0);
+    const kneeY = 606 + z * 4.0 - swing * 20;
+    const ankleX = hipX + (isL ? -1 : 1) * (Math.max(0, z) * 2.5 - pushOff * 3.0);
+    const perspGroundY = 688 + z * 6.0;
+    // Clear, natural foot clearance during swing (~22px lift with knee bent!)
+    const yAnkle = perspGroundY - swing * 24 - pushOff * 7;
+
+    const halfTopW = (legWide ? 16 : 12.5) * (0.94 + z * 0.06);
+    const halfKneeW = (legWide ? 15 : 11.5) * (sc + swing * 0.08);
+    const halfAnkleW = (legWide ? 12.5 : 9.5) * (sc - swing * 0.08);
+
+    const pantFill = (z < -0.15 || swing > 0.35) ? pal.pant : (z > 0.15 ? pal.pantLit : (isL ? pal.pant : pal.pantLit));
+    const thighFill = z < -0.15 ? pal.pant : (z > 0.15 || swing > 0.25 ? pal.pantLit : (isL ? pal.pant : pal.pantLit));
+    const calfFill = shorts ? (z < -0.15 ? pal.shade : pal.skin) : pantFill;
+
+    if (shorts) {
+      drawPath(ctx, `M${kneeX - halfKneeW * 0.86},${kneeY - 4} H${kneeX + halfKneeW * 0.86} L${ankleX + halfAnkleW},${yAnkle} H${ankleX - halfAnkleW} Z`, calfFill, 3.8, pal.ink);
+      drawPath(ctx, `M${hipX - halfTopW},${hipY} H${hipX + halfTopW} L${kneeX + halfKneeW},${kneeY + 3} Q${kneeX},${kneeY + 7 + swing * 4} ${kneeX - halfKneeW},${kneeY + 3} Z`, thighFill, 3.8, pal.ink);
+    } else {
+      // Always one smooth continuous pant leg (zero sudden if/else boxy pop!)
+      drawPath(
+        ctx,
+        `M${hipX - halfTopW},${hipY} H${hipX + halfTopW} L${kneeX + halfKneeW},${kneeY} L${ankleX + halfAnkleW},${yAnkle} H${ankleX - halfAnkleW} L${kneeX - halfKneeW},${kneeY} Z`,
+        thighFill,
+        3.8,
+        pal.ink
+      );
+      // Smoothly fading curved knee-fold hint proportional to swing
+      if (swing > 0.15) {
+        ctx.save();
+        ctx.globalAlpha = Math.min(0.75, (swing - 0.15) * 1.1);
+        drawPath(ctx, `M${kneeX - halfKneeW * 0.52},${kneeY + 1} Q${kneeX},${kneeY + 5 + swing * 4} ${kneeX + halfKneeW * 0.52},${kneeY + 1}`, null, 2.2, pal.ink);
+        ctx.restore();
+      }
+    }
+
+    // Shoe with REAL foot articulation:
+    // 1) Swing (passing): toe points DOWNWARD (elongated front toe pointing toward floor)
+    // 2) Heel-strike (contact): toe tilts UP showing crisp dark sole edge underneath
+    // 3) Flat planted: clean locked shoe shape
+    const shoeCol = z < -0.15 ? pal.shoeDark : pal.shoe;
+    const shoeW = (legWide ? 19 : 16.5) * sc;
+    const sy = yAnkle - 1;
+    const sx = ankleX + (isL ? -2.0 : 2.0) * sc;
+    ctx.save();
+    ctx.translate(sx, sy);
+    if (swing > 0.25) {
+      // Toe-down dangling/swinging shoe (classic 2D front passing pose!)
+      const sh = (18 + swing * 8) * sc;
+      const sw = shoeW * 0.86;
+      drawPath(ctx, `M${-sw * 0.72},0 H${sw * 0.72} Q${sw * 0.92},${sh * 0.58} ${sw * 0.52},${sh} Q0,${sh + 4} ${-sw * 0.52},${sh} Q${-sw * 0.92},${sh * 0.58} ${-sw * 0.72},0 Z`, shoeCol, 3.5, pal.ink);
+      drawEllipse(ctx, 0, sh * 0.42, sw * 0.36, sh * 0.20, pal.shoeHi, 0);
+      drawPath(ctx, `M${-sw * 0.48},${sh * 0.86} Q0,${sh + 2} ${sw * 0.48},${sh * 0.86}`, null, 2.0, pal.soleLine);
+    } else if (heelStrike > 0.25) {
+      // Heel-strike contact: toe lifted slightly UP, thin dark sole visible at bottom!
+      const sh = 15.5 * sc;
+      const liftToe = heelStrike * 5.5;
+      // Dark sole sliver under raised toe
+      drawPath(ctx, `M${-shoeW * 0.92},${sh - liftToe * 0.3} Q0,${sh + 5.5} ${shoeW * 0.92},${sh - liftToe * 0.3} Q0,${sh + 1} ${-shoeW * 0.92},${sh - liftToe * 0.3} Z`, '#2e2934', 2.6, pal.ink);
+      // Red shoe upper tilted slightly up
+      drawPath(ctx, `M${-shoeW * 0.74},${-liftToe * 0.3} H${shoeW * 0.74} Q${shoeW * 1.06},${sh * 0.45 - liftToe * 0.5} ${shoeW * 0.88},${sh - liftToe * 0.4} Q0,${sh + 2} ${-shoeW * 0.88},${sh - liftToe * 0.4} Q${-shoeW * 1.06},${sh * 0.45 - liftToe * 0.5} ${-shoeW * 0.74},${-liftToe * 0.3} Z`, shoeCol, 3.5, pal.ink);
+      drawEllipse(ctx, 0, sh * 0.34 - liftToe * 0.3, shoeW * 0.40, sh * 0.19, pal.shoeHi, 0);
+    } else {
+      // Flat planted / trailing shoe
+      const sh = (15.5 + Math.max(0, z) * 1.8) * sc;
+      if (isL) {
+        drawPath(ctx, `M${-shoeW * 0.72},0 H${shoeW * 0.72} Q${shoeW * 0.98},${sh * 0.78} ${shoeW * 0.74},${sh} H${-shoeW * 1.02} Q${-shoeW * 1.12},${sh * 0.52} ${-shoeW * 0.72},0 Z`, shoeCol, 3.5, pal.ink);
+        drawEllipse(ctx, -shoeW * 0.18, sh * 0.38, shoeW * 0.38, sh * 0.17, pal.shoeHi, 0);
+        drawPath(ctx, `M${-shoeW * 0.95},${sh * 0.76} H${shoeW * 0.72}`, null, 2.0, pal.soleLine);
+      } else {
+        drawPath(ctx, `M${-shoeW * 0.72},0 H${shoeW * 0.72} Q${shoeW * 1.12},${sh * 0.52} ${shoeW * 1.02},${sh} H${-shoeW * 0.74} Q${-shoeW * 0.98},${sh * 0.78} ${-shoeW * 0.72},0 Z`, shoeCol, 3.5, pal.ink);
+        drawEllipse(ctx, shoeW * 0.18, sh * 0.38, shoeW * 0.38, sh * 0.17, pal.shoeHi, 0);
+        drawPath(ctx, `M${-shoeW * 0.72},${sh * 0.76} H${shoeW * 0.95}`, null, 2.0, pal.soleLine);
+      }
+    }
+    ctx.restore();
+  };
+
+  // Z-order: draw trailing leg first, forward-stepping/swinging leg on top!
+  const zOrderL = zL + swingL * 0.4;
+  const zOrderR = zR + swingR * 0.4;
+  if (zOrderL >= zOrderR) { drawSingleFrontLeg('R', zR, swingR); drawSingleFrontLeg('L', zL, swingL); }
+  else { drawSingleFrontLeg('L', zL, swingL); drawSingleFrontLeg('R', zR, swingR); }
+  ctx.restore();
+}
+
+function drawFrontSeatedLegs(ctx, pal = HERO_PAL, { shorts = false, outfit = 'hoodie', legWide = false, in3D = false } = {}) {
+  if (!in3D) drawEllipse(ctx, 283, 704, legWide ? 56 : 48, 7, '#dedde0', 0);
+  if (outfit === 'saree') {
+    // Seated saree lap + draped pleats falling to grounded sandals (y=698)
+    drawPath(ctx, 'M234,578 Q283,566 332,578 L340,632 Q283,640 226,632 Z', pal.pantLit, 4.0, pal.ink);
+    drawPath(ctx, 'M238,618 H328 L332,688 Q283,695 234,688 Z', pal.pant, 4.0, pal.ink);
+    drawPath(ctx, 'M272,622 L270,691 M284,622 L284,692 M296,622 L298,691', null, 2.2, pal.pantStripe);
+    drawPath(ctx, 'M236,676 Q283,683 330,676', null, 4.5, pal.gold);
+    drawPath(ctx, 'M246,688 H270 Q274,700 268,702 H240 Q238,695 246,688 Z', pal.shoe, 3.2, pal.ink);
+    drawPath(ctx, 'M296,688 H320 Q328,695 326,702 H298 Q292,700 296,688 Z', pal.shoe, 3.2, pal.ink);
+    return;
+  }
+  const thighW = legWide ? 34 : 28;
+  // Bent thighs spreading slightly outward to knees at y=616, shins dropping cleanly to shoes at y=688..702
+  drawPath(ctx, `M244,578 Q232,598 238,622 H${238 + thighW} Q270,598 272,578 Z`, pal.pant, 4, pal.ink);
+  drawPath(ctx, `M322,578 Q334,598 328,622 H${328 - thighW} Q296,598 294,578 Z`, pal.pantLit, 4, pal.ink);
+  if (shorts) {
+    drawPath(ctx, 'M242,616 H264 L262,688 H244 Z', pal.shade, 4, pal.ink);
+    drawPath(ctx, 'M302,616 H324 L322,688 H304 Z', pal.skin, 4, pal.ink);
+  } else {
+    drawPath(ctx, 'M240,614 H266 L263,688 H243 Z', pal.pant, 4, pal.ink);
+    drawPath(ctx, 'M300,614 H326 L323,688 H303 Z', pal.pantLit, 4, pal.ink);
+  }
+  drawPath(ctx, 'M239,687 H264 Q270,700 265,702 H234 Q232,695 239,687 Z', pal.shoe, 3.5, pal.ink);
+  drawPath(ctx, 'M302,687 H327 Q335,695 333,702 H301 Q296,700 302,687 Z', pal.shoe, 3.5, pal.ink);
+  for (const x of [249, 317]) drawEllipse(ctx, x, 693, 7, 2.5, pal.shoeHi, 0);
+}
+
+function drawSideSeatedLegs(ctx, pal = HERO_PAL, { shorts = false, outfit = 'hoodie', legWide = false, in3D = false } = {}) {
+  if (!in3D) drawEllipse(ctx, 304, 704, legWide ? 46 : 40, 7, '#dedde0', 0);
+  if (outfit === 'saree') {
+    // Side seated saree lap extending forward to knees + draped pleats dropping to grounded sandals
+    drawPath(ctx, 'M256,578 Q298,568 338,582 L344,688 Q304,696 276,688 L272,626 Q254,618 256,578 Z', pal.top, 4.0, pal.ink);
+    drawPath(ctx, 'M278,676 Q310,684 342,676', null, 4.8, pal.gold);
+    drawPath(ctx, 'M296,687 H318 Q340,694 336,702 H295 Q292,695 296,687 Z', pal.shoe, 3.4, pal.ink);
+    drawEllipse(ctx, 316, 692, 7.5, 2.2, pal.shoeHi, 0);
+    return;
+  }
+  const tw = legWide ? 24 : 20;
+  const cw = legWide ? 22 : 18;
+  // Back seated leg (slightly offset & darker for 3D depth)
+  drawPath(ctx, `M264,582 H326 Q336,582 336,594 L334,${582 + tw} H262 Z`, pal.pant, 3.8, pal.ink);
+  drawPath(ctx, `M314,598 H${314 + cw} L${312 + cw},688 H312 Z`, shorts ? pal.shade : pal.pant, 3.8, pal.ink);
+  drawPath(ctx, 'M304,686 H326 Q348,694 344,702 H303 Q300,695 304,686 Z', pal.shoeDark, 3.4, pal.ink);
+  // Front seated leg
+  drawPath(ctx, `M258,584 H322 Q334,584 334,596 L332,${584 + tw} H256 Z`, pal.pantLit, 4.0, pal.ink);
+  drawPath(ctx, `M308,600 H${308 + cw} L${306 + cw},688 H306 Z`, shorts ? pal.skin : pal.pantLit, 4.0, pal.ink);
+  drawPath(ctx, 'M298,686 H320 Q344,694 340,702 H297 Q294,695 298,686 Z', pal.shoe, 3.5, pal.ink);
+  drawEllipse(ctx, 318, 692, 7.5, 2.3, pal.shoeHi, 0);
+  drawPath(ctx, 'M298,698 H338', null, 2.0, pal.soleLine);
+}
+
+
+function drawBackLegs(ctx, pal = HERO_PAL, { shorts = false, outfit = 'hoodie', legWide = false, in3D = false, walkU = null } = {}) {
+  if (!in3D) drawEllipse(ctx, 283, 704, legWide ? 56 : 46, legWide ? 8 : 7, '#dedde0', 0);
+  const isWalking = walkU !== null;
+  if (!isWalking) {
+    // EXACT LOCKED IDLE BACK SILHOUETTE
+    if (outfit === 'saree') {
+      drawPath(ctx, 'M243,530 H323 L332,688 Q283,696 234,688 Z', pal.pantLit, 4.2, pal.ink);
+      drawPath(ctx, 'M235,676 Q283,684 331,676', null, 5, pal.gold);
+      drawRect(ctx, 246, 687, 24, 15, 5, pal.shoeDark, pal.ink, 3.2);
+      drawRect(ctx, 294, 687, 24, 15, 5, pal.shoeDark, pal.ink, 3.2);
+      return;
+    }
+    if (shorts) {
+      drawPath(ctx, 'M249,530H272L267,688H249Z', pal.shade, 4, pal.ink);
+      drawPath(ctx, 'M294,530H317V688H300Z', pal.skin, 4, pal.ink);
+      drawPath(ctx, 'M247,530H274L272,604H247Z', pal.pant, 4, pal.ink);
+      drawPath(ctx, 'M292,530H319V604H294Z', pal.pantLit, 4, pal.ink);
+    } else if (legWide) {
+      drawPath(ctx, 'M240,540 H272 L267,688 H245 Z', pal.pant, 4, pal.ink);
+      drawPath(ctx, 'M294,540 H326 L321,688 H299 Z', pal.pantLit, 4, pal.ink);
+    } else {
+      drawPath(ctx, 'M249,530H272L267,688H249Z', pal.pant, 4, pal.ink);
+      drawPath(ctx, 'M294,530H317V688H300Z', pal.pantLit, 4, pal.ink);
+    }
+    for (const x of [legWide ? 241 : 243, 297]) {
+      const sw = legWide ? 28 : 26;
+      drawRect(ctx, x, 686, sw, 16, 6, pal.shoeDark, pal.ink, 3.5);
+      drawPath(ctx, `M${x + 2},697h${sw - 4}`, null, 2, pal.soleLine);
+      drawEllipse(ctx, x + 8, 692, 6, 2.5, pal.shoeHi, 0);
+    }
+    return;
+  }
+
+  // ===== TRUE 2D ANIMATOR BACK WALK KINEMATICS (walking AWAY from camera) =====
+  // z = +1: forward leg (FARTHER from camera, smaller). z = -1: trailing leg (CLOSER, bigger).
+  // Crucial realism fix: lifted foot shows RED shoe collar framing the lifted dark sole
+  // ONLY when actually lifted off the ground during push-off/passing (never looks like a black shoe!).
+  ctx.save();
+  const phase = walkU * Math.PI * 2;
+  const zL = Math.cos(phase);
+  const zR = -zL;
+  const swingR = Math.max(0, Math.sin(phase));
+  const swingL = Math.max(0, -Math.sin(phase));
+  const swayX = -Math.sin(phase) * 5.2;
+  ctx.translate(swayX, 0);
+
+  if (outfit === 'saree') {
+    const hemSway = Math.sin(phase) * 8;
+    const flare = 5 + Math.abs(zL) * 6;
+    const drawBackSareeShoe = (isL, z, swing) => {
+      const camD = -z;
+      const sc = 1.0 + camD * 0.13;
+      const liftAmt = Math.max(0, swing * 0.95 + Math.max(0, camD - 0.55) * 0.7);
+      const perspY = camD * 4.5 - liftAmt * 18;
+      const cx = isL ? 258 : 308;
+      const sw = 24 * sc;
+      if (liftAmt > 0.35) {
+        const sh = (16 + liftAmt * 7) * sc;
+        // Red shoe heel rim + lifted sole underneath
+        drawRect(ctx, cx - sw * 0.5, 684 + perspY, sw, sh, 7, pal.shoeDark, pal.ink, 3.2);
+        drawEllipse(ctx, cx, 684 + perspY + sh * 0.56, sw * 0.36, sh * 0.32, '#3a3340', 2, pal.ink);
+      } else {
+        drawRect(ctx, cx - sw * 0.5, 687 + perspY, sw, 15 * sc, 5, pal.shoeDark, pal.ink, 3.2);
+      }
+    };
+    const lx = 234 - flare + hemSway;
+    const rx = 332 + flare + hemSway;
+    if (zL >= zR) drawBackSareeShoe(true, zL, swingL);
+    else drawBackSareeShoe(false, zR, swingR);
+    drawPath(ctx, `M243,530 H323 C${328 + flare * 0.4},606 ${rx + 2},652 ${rx},686 Q${283 + hemSway * 0.5},696 ${lx},686 C${lx - 2},652 ${238 - flare * 0.4},606 243,530 Z`, pal.pantLit, 4.2, pal.ink);
+    drawPath(ctx, `M${lx + 2},675 Q${283 + hemSway * 0.5},684 ${rx - 2},675`, null, 5, pal.gold);
+    if (zL >= zR) drawBackSareeShoe(false, zR, swingR);
+    else drawBackSareeShoe(true, zL, swingL);
+    ctx.restore();
+    return;
+  }
+
+  const drawSingleBackLeg = (side, z, swing) => {
+    const isL = side === 'L';
+    const camD = -z;
+    const sc = 1.0 + camD * 0.14;
+    // Sole lifts ONLY during late push-off & swing (NOT while planted flat!)
+    const liftAmt = Math.min(1, swing * 1.05 + Math.max(0, (camD - 0.58) / 0.42) * 0.55);
+    const perspGroundY = 688 + camD * 5.0;
+    const footLift = liftAmt * 25;
+    const yAnkle = perspGroundY - footLift;
+
+    const hipX = isL ? 260 : 306;
+    const hipY = 532;
+    const kneeX = hipX + (isL ? -1 : 1) * (camD * 2.5);
+    const kneeY = 608 + camD * 4.0 - liftAmt * 12;
+    const ankleX = hipX + (isL ? -1 : 1) * (camD * 2.5);
+
+    const halfTopW = (legWide ? 16 : 12.5) * (0.94 + camD * 0.06);
+    const halfKneeW = (legWide ? 15 : 11.5) * sc;
+    const halfAnkleW = (legWide ? 12.5 : 9.5) * (sc + liftAmt * 0.08);
+
+    const pantFill = camD < -0.15 ? pal.pant : (camD > 0.15 ? pal.pantLit : (isL ? pal.pant : pal.pantLit));
+    const calfFill = shorts ? (camD < -0.15 ? pal.shade : pal.skin) : pantFill;
+
+    if (shorts) {
+      drawPath(ctx, `M${hipX - halfTopW},${hipY} H${hipX + halfTopW} L${kneeX + halfKneeW},${kneeY + 3} H${kneeX - halfKneeW} Z`, pantFill, 3.8, pal.ink);
+      drawPath(ctx, `M${kneeX - halfKneeW * 0.92},${kneeY - 2} H${kneeX + halfKneeW * 0.92} L${ankleX + halfAnkleW},${yAnkle} H${ankleX - halfAnkleW} Z`, calfFill, 3.8, pal.ink);
+    } else {
+      // Smooth continuous pant leg (zero sudden boxy knee pop!)
+      drawPath(
+        ctx,
+        `M${hipX - halfTopW},${hipY} H${hipX + halfTopW} L${kneeX + halfKneeW},${kneeY} L${ankleX + halfAnkleW},${yAnkle} H${ankleX - halfAnkleW} L${kneeX - halfKneeW},${kneeY} Z`,
+        pantFill,
+        3.8,
+        pal.ink
+      );
+      if (liftAmt > 0.20) {
+        ctx.save();
+        ctx.globalAlpha = Math.min(0.75, (liftAmt - 0.20) * 1.1);
+        drawPath(ctx, `M${kneeX - halfKneeW * 0.50},${kneeY + 1} Q${kneeX},${kneeY - 4} ${kneeX + halfKneeW * 0.50},${kneeY + 1}`, null, 2.2, pal.ink);
+        ctx.restore();
+      }
+    }
+
+    const sw = (legWide ? 28 : 26) * sc;
+    const sx = ankleX - sw * 0.5;
+    if (liftAmt > 0.35) {
+      // Lifted foot: crisp RED shoe heel collar on top + angled dark rubber sole underneath!
+      // Clearly reads as the lifted sole of the SAME red shoe, never a mismatched black shoe!
+      const sh = (16 + liftAmt * 9) * sc;
+      const sy = yAnkle - 2;
+      drawRect(ctx, sx, sy, sw, sh, 8 * sc, pal.shoe, pal.ink, 3.5);
+      // White midsole rim + tilted rubber sole inset
+      drawRect(ctx, sx + 3 * sc, sy + sh * 0.28, sw - 6 * sc, sh * 0.64, 6 * sc, '#322c38', pal.soleLine, 2.2);
+      drawEllipse(ctx, ankleX, sy + sh * 0.60, sw * 0.24, sh * 0.18, '#4e4656', 0);
+    } else {
+      const sh = 15.5 * sc;
+      const sy = yAnkle - 1;
